@@ -1,0 +1,2900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bundle by Wayfindr — Warehouse Integration</title>
+<style>
+  :root {
+    --orange: #E89A3C;
+    --orange-dark: #D88A2E;
+    --black: #111111;
+    --gray-50: #F9FAFB;
+    --gray-100: #F3F4F6;
+    --gray-200: #E5E7EB;
+    --gray-300: #D1D5DB;
+    --gray-400: #9CA3AF;
+    --gray-500: #6B7280;
+    --gray-600: #4B5563;
+    --gray-700: #374151;
+    --gray-900: #111827;
+    --green-50: #DCFCE7;
+    --green-700: #166534;
+    --amber-50: #FEF3C7;
+    --amber-700: #92400E;
+    --red-50: #FEE2E2;
+    --red-600: #DC2626;
+    --red-700: #991B1B;
+    --blue-50: #DBEAFE;
+    --blue-700: #1D4ED8;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--black);
+    background: #fff;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  button { font-family: inherit; cursor: pointer; }
+  a { color: inherit; }
+
+  /* ===== Top Nav ===== */
+  .topnav {
+    background: var(--orange);
+    height: 64px;
+    display: flex;
+    align-items: center;
+    padding: 0 28px;
+    color: #fff;
+    position: sticky; top: 0; z-index: 50;
+  }
+  .logo {
+    display: flex; align-items: center; gap: 8px;
+    font-weight: 800; font-size: 18px; color: #111;
+    margin-right: 36px;
+  }
+  .logo-mark {
+    background: #111; color: var(--orange);
+    width: 32px; height: 32px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 16px;
+    font-family: Georgia, serif;
+  }
+  .logo small { font-size: 9px; font-weight: 500; color: #111; opacity: 0.7; display: block; line-height: 1; margin-top: 2px; }
+  .nav-links { display: flex; gap: 26px; flex: 1; }
+  .nav-links a {
+    text-decoration: none; color: #fff; font-weight: 500;
+    padding: 4px 0; opacity: 0.9; font-size: 14px;
+  }
+  .nav-links a.active { font-weight: 700; opacity: 1; }
+  .nav-right { display: flex; align-items: center; gap: 18px; }
+  .bell { font-size: 18px; cursor: pointer; opacity: 0.9; }
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: #fff; color: var(--gray-700);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 600; font-size: 12px;
+  }
+
+  /* ===== Page container ===== */
+  .page {
+    padding: 32px 40px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  .page-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; }
+  .page-title { font-size: 28px; font-weight: 800; margin: 0 0 4px; }
+  .page-sub { color: var(--gray-500); font-size: 14px; margin: 0; }
+
+  .btn-primary {
+    background: #111; color: #fff;
+    border: none; border-radius: 10px;
+    padding: 12px 18px;
+    font-weight: 600; font-size: 14px;
+    display: inline-flex; align-items: center; gap: 8px;
+    cursor: pointer;
+  }
+  .btn-primary:hover:not(:disabled) { background: #222; }
+  .btn-primary:disabled,
+  .btn-secondary:disabled,
+  .icon-btn:disabled {
+    opacity: 0.45; cursor: not-allowed; pointer-events: none;
+  }
+  .btn-secondary {
+    background: #fff; color: var(--gray-700);
+    border: 1px solid var(--gray-200);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-weight: 500; font-size: 13px;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-secondary:hover { background: var(--gray-50); }
+  .btn-ghost {
+    background: transparent; border: none; color: var(--gray-600);
+    padding: 6px 10px; border-radius: 6px;
+  }
+  .btn-ghost:hover { background: var(--gray-100); }
+  .btn-danger {
+    background: var(--red-600); color: #fff;
+    border: none; border-radius: 8px;
+    padding: 10px 16px; font-weight: 600;
+  }
+  .btn-danger:hover { background: #b91c1c; }
+  .btn-link { background: none; border: none; color: var(--blue-700); cursor: pointer; padding: 0; font-size: 13px; }
+  .action-link {
+    background: none; border: none;
+    color: var(--blue-700); cursor: pointer;
+    padding: 4px 8px; font-size: 13px; font-weight: 500;
+    border-radius: 6px; white-space: nowrap;
+  }
+  .action-link:hover { background: var(--gray-100); text-decoration: underline; }
+  .action-sep { color: var(--gray-300); margin: 0 2px; user-select: none; }
+
+  /* ===== Tabs ===== */
+  .tabs {
+    display: flex; gap: 28px;
+    border-bottom: 1px solid var(--gray-200);
+    margin-bottom: 24px;
+  }
+  .tab {
+    background: none; border: none;
+    padding: 12px 2px;
+    font-size: 14px; font-weight: 500;
+    color: var(--gray-500);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .tab.active { color: #111; border-bottom-color: #111; font-weight: 600; }
+  .tab .count {
+    background: var(--red-50); color: var(--red-700);
+    border-radius: 999px; padding: 1px 8px; font-size: 11px; font-weight: 600;
+  }
+  .tab.active .count { background: var(--red-50); color: var(--red-700); }
+
+  /* ===== Warehouse card ===== */
+  .wh-card {
+    display: flex; align-items: center;
+    border: 1px solid var(--gray-200);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 14px;
+    background: #fff;
+    gap: 16px;
+  }
+  .wh-icon {
+    width: 44px; height: 44px;
+    background: var(--gray-100);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    color: var(--gray-500);
+  }
+  .wh-body { flex: 1; min-width: 0; }
+  .wh-name-row { display: flex; align-items: center; gap: 10px; }
+  .wh-name { font-weight: 700; font-size: 15px; }
+  .wh-meta { color: var(--gray-500); font-size: 13px; margin-top: 4px; display: flex; align-items: center; gap: 6px; }
+  .wh-meta .dot { color: var(--gray-300); margin: 0 6px; }
+  .wh-sync { color: var(--gray-400); font-size: 12px; margin-top: 4px; display: flex; align-items: center; gap: 12px; }
+  .wh-errors { color: var(--red-600); font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+  .wh-errors:hover { text-decoration: underline; }
+  .wh-actions { display: flex; align-items: center; gap: 8px; }
+  .icon-btn {
+    background: #fff; border: 1px solid var(--gray-200);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 13px; color: var(--gray-700);
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .icon-btn:hover { background: var(--gray-50); }
+  .icon-btn-danger {
+    background: #fff; border: 1px solid var(--gray-200);
+    border-radius: 8px; padding: 8px;
+    color: var(--red-600);
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .icon-btn-danger:hover { background: var(--red-50); }
+
+  /* ===== Status pills ===== */
+  .pill {
+    display: inline-flex; align-items: center;
+    padding: 3px 10px; border-radius: 999px;
+    font-size: 11px; font-weight: 600;
+    text-transform: capitalize;
+  }
+  .pill.active { background: var(--green-50); color: var(--green-700); }
+  .pill.syncing { background: var(--amber-50); color: var(--amber-700); }
+  .pill.error { background: var(--red-50); color: var(--red-700); }
+  .pill.pending { background: var(--blue-50); color: var(--blue-700); }
+  .pill.paused { background: var(--gray-100); color: var(--gray-600); }
+  .pill.waiting_connection { background: #EDE9FE; color: #5B21B6; }
+
+  /* ===== Notification bell & panel ===== */
+  .bell-wrap { position: relative; cursor: pointer; }
+  .bell-badge {
+    position: absolute; top: -5px; right: -6px;
+    background: var(--red-600); color: #fff;
+    border-radius: 999px; font-size: 10px; font-weight: 700;
+    min-width: 16px; height: 16px; padding: 0 4px;
+    display: flex; align-items: center; justify-content: center;
+    border: 2px solid var(--orange);
+  }
+  .notif-panel {
+    position: fixed; top: 72px; right: 16px;
+    width: 380px; max-height: 500px;
+    background: #fff; border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    border: 1px solid var(--gray-200);
+    z-index: 200; display: none; flex-direction: column; overflow: hidden;
+  }
+  .notif-panel.open { display: flex; }
+  .notif-head {
+    padding: 16px 18px; border-bottom: 1px solid var(--gray-100);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .notif-title { font-weight: 700; font-size: 15px; }
+  .notif-mark-read { font-size: 12px; color: var(--blue-700); cursor: pointer; background: none; border: none; font-weight: 500; }
+  .notif-mark-read:hover { text-decoration: underline; }
+  .notif-list { overflow-y: auto; flex: 1; }
+  .notif-item {
+    padding: 14px 18px; border-bottom: 1px solid var(--gray-100);
+    cursor: pointer; display: flex; gap: 12px; align-items: flex-start;
+    transition: background 0.1s;
+  }
+  .notif-item:hover { background: var(--gray-50); }
+  .notif-item.unread { background: #F5F3FF; }
+  .notif-item.unread:hover { background: #EDE9FE; }
+  .notif-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: #5B21B6;
+    flex-shrink: 0; margin-top: 5px;
+  }
+  .notif-icon {
+    width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+  }
+  .notif-icon.success { background: var(--green-50); }
+  .notif-body { flex: 1; min-width: 0; }
+  .notif-body-title { font-weight: 600; font-size: 13px; color: #111; margin-bottom: 2px; }
+  .notif-body-desc { font-size: 12px; color: var(--gray-600); line-height: 1.4; }
+  .notif-time { font-size: 11px; color: var(--gray-400); margin-top: 4px; }
+  .notif-action {
+    display: inline-flex; margin-top: 8px;
+    background: #111; color: #fff; border: none; border-radius: 6px;
+    padding: 5px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .notif-action:hover { background: #333; }
+  .notif-empty {
+    padding: 40px 18px; text-align: center; color: var(--gray-400); font-size: 13px;
+  }
+
+  /* ===== Empty state ===== */
+  .empty {
+    text-align: center; padding: 60px 20px;
+    border: 1px dashed var(--gray-300); border-radius: 16px;
+    color: var(--gray-500);
+  }
+  .empty h3 { color: #111; margin: 12px 0 6px; font-size: 16px; }
+  .empty p { margin: 0 0 18px; font-size: 13px; }
+
+  /* ===== Modal ===== */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+    display: none; align-items: center; justify-content: center; z-index: 100;
+    padding: 24px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff; border-radius: 16px;
+    width: 100%; max-width: 640px;
+    max-height: 90vh; overflow: hidden;
+    display: flex; flex-direction: column;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+  }
+  .modal.lg { max-width: 800px; }
+  .modal-head {
+    padding: 20px 24px; border-bottom: 1px solid var(--gray-200);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .modal-title { font-size: 18px; font-weight: 700; margin: 0; }
+  .modal-sub { color: var(--gray-500); font-size: 13px; margin: 4px 0 0; }
+  .modal-body { padding: 24px; overflow-y: auto; flex: 1; }
+  .modal-foot {
+    padding: 16px 24px; border-top: 1px solid var(--gray-200);
+    display: flex; justify-content: space-between; align-items: center;
+    background: var(--gray-50);
+  }
+  .modal-close {
+    background: none; border: none; font-size: 22px; color: var(--gray-500);
+    width: 32px; height: 32px; border-radius: 8px; cursor: pointer;
+  }
+  .modal-close:hover { background: var(--gray-100); }
+
+  /* ===== Form ===== */
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 6px; color: var(--gray-700); }
+  .field .hint { color: var(--gray-500); font-size: 12px; margin-top: 4px; }
+  .input, .select, .textarea {
+    width: 100%; padding: 10px 12px;
+    border: 1px solid var(--gray-300); border-radius: 8px;
+    font-size: 14px; font-family: inherit; color: #111;
+    background: #fff;
+  }
+  .input:focus, .select:focus, .textarea:focus {
+    outline: none; border-color: var(--orange); box-shadow: 0 0 0 3px rgba(232,154,60,0.15);
+  }
+  .input-readonly {
+    background: var(--gray-50); color: var(--gray-700);
+    cursor: not-allowed; border-color: var(--gray-200);
+  }
+  .input-readonly:focus { border-color: var(--gray-200); box-shadow: none; }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .address-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 900px) {
+    .row-3, .address-grid { grid-template-columns: 1fr; }
+  }
+  .checkbox-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--gray-700); }
+
+  /* ===== WMS supplier grid ===== */
+  .wms-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .wms-card {
+    border: 1px solid var(--gray-200); border-radius: 12px;
+    padding: 16px; cursor: pointer; transition: all 0.15s;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    text-align: center; background: #fff;
+  }
+  .wms-card:hover { border-color: var(--orange); background: #FFFBF5; }
+  .wms-card.selected { border-color: var(--orange); border-width: 2px; background: #FFFBF5; }
+  .wms-logo {
+    width: 48px; height: 48px; border-radius: 10px;
+    background: var(--gray-100); display: flex; align-items: center; justify-content: center;
+    font-weight: 700; color: var(--gray-700); font-size: 18px;
+  }
+  .wms-name { font-weight: 600; font-size: 13px; }
+  .wms-meta { color: var(--gray-500); font-size: 11px; }
+
+  /* ===== Stepper ===== */
+  .stepper { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+  .step {
+    display: flex; align-items: center; gap: 8px;
+    color: var(--gray-400); font-size: 12px; font-weight: 500;
+  }
+  .step .step-num {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--gray-200); color: var(--gray-500);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700;
+  }
+  .step.active { color: #111; }
+  .step.active .step-num { background: var(--orange); color: #fff; }
+  .step.done { color: var(--green-700); }
+  .step.done .step-num { background: var(--green-700); color: #fff; }
+  .step-line { flex: 1; height: 2px; background: var(--gray-200); border-radius: 1px; max-width: 32px; }
+  .step-line.done { background: var(--green-700); }
+
+  /* ===== Banner ===== */
+  .banner {
+    padding: 12px 14px; border-radius: 10px;
+    font-size: 13px; margin-bottom: 16px;
+    display: flex; align-items: flex-start; gap: 10px;
+  }
+  .banner.info { background: var(--blue-50); color: var(--blue-700); border: 1px solid #BFDBFE; }
+  .banner.warn { background: var(--amber-50); color: var(--amber-700); border: 1px solid #FDE68A; }
+  .banner.error { background: var(--red-50); color: var(--red-700); border: 1px solid #FECACA; }
+  .banner.success { background: var(--green-50); color: var(--green-700); border: 1px solid #BBF7D0; }
+  .banner-title { font-weight: 700; }
+
+  /* ===== KPI Cards ===== */
+  .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+  .kpi-card {
+    border: 1px solid var(--gray-200); border-radius: 14px;
+    padding: 18px 20px; background: #fff;
+  }
+  .kpi-label { color: var(--gray-500); font-size: 13px; font-weight: 500; }
+  .kpi-value { font-size: 28px; font-weight: 800; margin: 6px 0 4px; }
+  .kpi-delta { font-size: 12px; font-weight: 600; }
+  .kpi-delta.up { color: var(--green-700); }
+  .kpi-delta.down { color: var(--red-600); }
+
+  /* ===== Chart ===== */
+  .chart-card {
+    border: 1px solid var(--gray-200); border-radius: 14px;
+    padding: 20px; background: #fff; margin-bottom: 16px;
+  }
+  .chart-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .chart-title { font-weight: 700; font-size: 15px; }
+  .chart-svg { width: 100%; height: 220px; }
+
+  /* ===== Table ===== */
+  .table-wrap { border: 1px solid var(--gray-200); border-radius: 12px; overflow: hidden; background: #fff; }
+  table.dt { width: 100%; border-collapse: collapse; }
+  .dt th, .dt td { padding: 12px 16px; text-align: left; font-size: 13px; border-bottom: 1px solid var(--gray-100); }
+  .dt th { background: var(--gray-50); color: var(--gray-600); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .dt tbody tr:hover { background: var(--gray-50); }
+  .dt tbody tr:last-child td { border-bottom: none; }
+  .dt input[type="checkbox"] { cursor: pointer; }
+
+  /* Filter bar */
+  .filter-bar {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 14px; flex-wrap: wrap;
+  }
+  .filter-bar .select { width: auto; min-width: 160px; padding: 8px 10px; font-size: 13px; }
+
+  /* ===== Loaders & toast ===== */
+  .spinner {
+    width: 16px; height: 16px; border: 2px solid var(--gray-200);
+    border-top-color: var(--orange); border-radius: 50%;
+    animation: spin 0.8s linear infinite; display: inline-block;
+  }
+  .spinner.lg { width: 32px; height: 32px; border-width: 3px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: #111; color: #fff; padding: 12px 16px;
+    border-radius: 10px; font-size: 13px;
+    display: none; align-items: center; gap: 10px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25); z-index: 200;
+    max-width: 360px;
+  }
+  .toast.show { display: flex; }
+
+  /* ===== Mini icons (inline) ===== */
+  .ic { width: 16px; height: 16px; display: inline-block; vertical-align: middle; }
+
+  /* Upload box */
+  .drop {
+    border: 2px dashed var(--gray-300); border-radius: 12px;
+    padding: 28px; text-align: center; color: var(--gray-500);
+    background: var(--gray-50); cursor: pointer; transition: all 0.15s;
+  }
+  .drop:hover { border-color: var(--orange); background: #FFFBF5; }
+  .drop strong { color: #111; }
+
+  /* Progress bar */
+  .progress {
+    width: 100%; height: 8px; background: var(--gray-200); border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress > div {
+    height: 100%; background: var(--orange); border-radius: 999px;
+    width: 0%; transition: width 0.3s ease;
+  }
+
+  /* Manual ASN table inputs */
+  .asn-table { width: 100%; border-collapse: collapse; }
+  .asn-table th, .asn-table td { padding: 8px; font-size: 12px; }
+  .asn-table input { width: 100%; padding: 6px 8px; border: 1px solid var(--gray-200); border-radius: 6px; font-size: 12px; }
+
+  /* Hidden helper */
+  .hidden { display: none !important; }
+
+  /* ===== Toggle switch ===== */
+  .toggle {
+    position: relative; width: 44px; height: 24px;
+    background: #D1D5DB; border-radius: 999px; cursor: pointer;
+    transition: background 0.2s; flex-shrink: 0;
+  }
+  .toggle::after {
+    content: ''; position: absolute; top: 2px; left: 2px;
+    width: 20px; height: 20px; background: #fff; border-radius: 50%;
+    transition: left 0.2s; box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+  }
+  .toggle.on { background: #111; }
+  .toggle.on::after { left: 22px; }
+  .toggle.locked { opacity: 0.45; cursor: not-allowed; }
+  .pro-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: #FEF3C7; color: #92400E;
+    padding: 3px 8px; border-radius: 6px;
+    font-size: 11px; font-weight: 600;
+    border: 1px solid #FDE68A;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .pro-pill:hover { background: #FDE68A; }
+  .input-locked {
+    background: var(--gray-50); color: var(--gray-500);
+    cursor: not-allowed; border-color: var(--gray-200);
+  }
+
+  /* ===== Settings card (used in Workflow + Shipment Settings) ===== */
+  .modal.xl { max-width: 920px; }
+  .settings-card {
+    background: #fff; border: 1px solid var(--gray-200); border-radius: 14px;
+    padding: 20px 22px; margin-bottom: 16px;
+  }
+  .settings-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 12px; }
+  .settings-card-title { font-weight: 700; font-size: 15px; color: #111; margin-bottom: 14px; }
+  .settings-card-sub { color: var(--gray-500); font-size: 13px; }
+  .settings-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 0; gap: 16px;
+    border-top: 1px solid var(--gray-100);
+  }
+  .settings-row:first-of-type { border-top: none; padding-top: 0; }
+  .settings-row-text { flex: 1; min-width: 0; }
+  .settings-row-label { font-weight: 600; font-size: 14px; color: #111; }
+  .settings-row-desc { color: var(--gray-500); font-size: 13px; margin-top: 3px; }
+  .settings-row-actions { display: flex; align-items: center; gap: 12px; }
+  .divider { height: 1px; background: var(--gray-100); margin: 6px 0; }
+
+  .btn-link-outline {
+    background: #fff; border: 1px solid var(--gray-200);
+    color: var(--blue-700); padding: 6px 12px; border-radius: 8px;
+    font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .btn-link-outline:hover { background: var(--gray-50); }
+
+  .unit-input {
+    display: inline-flex; align-items: center;
+    border: 1px solid var(--gray-300); border-radius: 8px;
+    padding: 4px 8px; background: #fff; gap: 4px;
+  }
+  .unit-input input {
+    width: 44px; border: none; outline: none; text-align: right; font-size: 14px;
+    background: transparent; padding: 4px 0; color: #111;
+  }
+  .unit-suffix { color: var(--gray-500); font-size: 12px; }
+
+  /* ===== Credentials block ===== */
+  .creds-card {
+    background: var(--gray-50); border: 1px solid var(--gray-200);
+    border-radius: 10px; padding: 4px 14px;
+  }
+  .cred-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 0; border-top: 1px solid var(--gray-200);
+    font-size: 13px;
+  }
+  .cred-row:first-child { border-top: none; }
+  .cred-label { width: 90px; color: var(--gray-500); font-weight: 500; flex-shrink: 0; }
+  .cred-value {
+    flex: 1; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    background: #fff; padding: 6px 10px; border-radius: 6px;
+    border: 1px solid var(--gray-200); font-size: 12px; color: #111;
+    user-select: all; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .cred-copy {
+    background: #fff; border: 1px solid var(--gray-200);
+    width: 30px; height: 30px; border-radius: 6px; cursor: pointer;
+    color: var(--gray-600); font-size: 13px; flex-shrink: 0;
+  }
+  .cred-copy:hover { background: var(--gray-100); }
+
+  /* ===== Country filter ===== */
+  .search-pill-wrap {
+    position: relative; margin-bottom: 12px;
+    background: #fff; border: 1px solid var(--gray-300); border-radius: 8px;
+    display: flex; align-items: center; padding: 0 10px;
+  }
+  .search-ic { color: var(--gray-400); font-size: 13px; }
+  .search-pill-input {
+    border: none; outline: none; padding: 10px 8px; flex: 1; font-size: 14px;
+    background: transparent;
+  }
+  .country-suggest {
+    position: relative; background: #fff; border: 1px solid var(--gray-200);
+    border-radius: 8px; margin-top: -8px; margin-bottom: 12px;
+    max-height: 180px; overflow-y: auto; box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    z-index: 10;
+  }
+  .country-suggest-item {
+    padding: 8px 12px; cursor: pointer; font-size: 13px; color: var(--gray-700);
+  }
+  .country-suggest-item:hover { background: var(--gray-50); }
+  .country-tags { display: flex; flex-wrap: wrap; gap: 6px; min-height: 8px; }
+  .country-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #EFF6FF; color: #1E40AF;
+    padding: 4px 10px; border-radius: 6px;
+    font-size: 12px; font-weight: 500;
+    border: 1px solid #DBEAFE;
+  }
+  .country-tag .x { cursor: pointer; opacity: 0.6; font-size: 11px; }
+  .country-tag .x:hover { opacity: 1; }
+
+  /* ===== Shipping map table ===== */
+  .map-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+  .map-table th {
+    text-align: left; font-size: 12px; font-weight: 600;
+    color: var(--gray-500); padding: 8px 4px; border-bottom: 1px solid var(--gray-200);
+  }
+  .map-table td { padding: 8px 4px; vertical-align: middle; }
+  .map-table input.input, .map-table select.select { padding: 9px 12px; font-size: 13px; }
+  .map-table .trash {
+    background: #fff; border: 1px solid var(--gray-200); border-radius: 8px;
+    color: var(--red-600); cursor: pointer; padding: 6px 10px;
+  }
+  .map-table .trash:hover { background: var(--red-50); }
+</style>
+</head>
+<body>
+
+<!-- ============ TOP NAV ============ -->
+<header class="topnav">
+  <div class="logo">
+    <div class="logo-mark">B</div>
+    <div>
+      <div style="line-height:1;">Bundle</div>
+      <small>by wayfindr</small>
+    </div>
+  </div>
+  <nav class="nav-links">
+    <a href="#">Dashboard</a>
+    <a href="#">Orders</a>
+    <a href="#">Inventory</a>
+    <a href="#">Shipments</a>
+    <a href="#">Global Freight</a>
+    <a href="#">Storefronts</a>
+    <a href="#" class="active">Warehouses</a>
+    <a href="#">Network</a>
+    <a href="#">Reports</a>
+    <a href="#">Invoices</a>
+    <a href="#">Settings</a>
+  </nav>
+  <div class="nav-right">
+    <div class="bell-wrap" onclick="toggleNotifPanel()">
+      <span class="bell">🔔</span>
+      <span class="bell-badge hidden" id="bellBadge">1</span>
+    </div>
+    <div class="avatar">MS</div>
+  </div>
+</header>
+
+<!-- ============ MAIN PAGE ============ -->
+<main class="page">
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">Warehouses</h1>
+      <p class="page-sub">Connect warehouses to sync orders, inventory and shipments</p>
+    </div>
+    <button class="btn-primary" onclick="openAddWarehouse()">
+      <span style="font-size:18px; line-height:1;">+</span> Add Warehouse
+    </button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="warehouses" onclick="switchTab('warehouses')">Warehouses</button>
+    <button class="tab" data-tab="statistics" onclick="switchTab('statistics')">Statistics</button>
+    <button class="tab" data-tab="errors" onclick="switchTab('errors')">Errors <span class="count hidden" id="errorsCount">0</span></button>
+  </div>
+
+  <!-- ===== TAB: WAREHOUSES ===== -->
+  <section id="tab-warehouses" class="tab-pane">
+    <div id="warehouseList"></div>
+    <div id="warehouseEmpty" class="empty hidden">
+      <div style="font-size:32px;">🏭</div>
+      <h3>No warehouses yet</h3>
+      <p>Add your first warehouse to start syncing orders, inventory and shipments.</p>
+      <button class="btn-primary" onclick="openAddWarehouse()">+ Add Warehouse</button>
+    </div>
+  </section>
+
+  <!-- ===== TAB: STATISTICS ===== -->
+  <section id="tab-statistics" class="tab-pane hidden">
+    <div class="filter-bar">
+      <select class="select" id="statsWarehouse"></select>
+      <select class="select" id="statsRange">
+        <option>Last 7 days</option>
+        <option>Last 30 days</option>
+        <option>Last 90 days</option>
+      </select>
+      <button class="btn-secondary" onclick="exportStatsCSV()">⬇ Export CSV</button>
+    </div>
+    <div id="statsEmpty" class="empty hidden">
+      <div style="font-size:32px;">📊</div>
+      <h3>No data yet</h3>
+      <p>Add a warehouse to start collecting sync statistics.</p>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Orders Synced</div>
+        <div class="kpi-value">12,438</div>
+        <div class="kpi-delta up">▲ 8.2% vs last period</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Inventory Updates</div>
+        <div class="kpi-value">4,721</div>
+        <div class="kpi-delta up">▲ 3.1% vs last period</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Shipments Confirmed</div>
+        <div class="kpi-value">9,116</div>
+        <div class="kpi-delta down">▼ 1.4% vs last period</div>
+      </div>
+    </div>
+
+    <div class="chart-card" id="chartCard">
+      <div class="chart-head">
+        <div class="chart-title">Sync Activity by Day</div>
+        <div style="display:flex; gap:14px; font-size:12px; color: var(--gray-500);">
+          <span><span style="display:inline-block;width:10px;height:10px;background:var(--orange);border-radius:2px;margin-right:6px;"></span>Orders</span>
+          <span><span style="display:inline-block;width:10px;height:10px;background:#3B82F6;border-radius:2px;margin-right:6px;"></span>Inventory</span>
+          <span><span style="display:inline-block;width:10px;height:10px;background:#10B981;border-radius:2px;margin-right:6px;"></span>Shipments</span>
+        </div>
+      </div>
+      <svg class="chart-svg" id="syncChart" viewBox="0 0 700 220" preserveAspectRatio="none"></svg>
+    </div>
+  </section>
+
+  <!-- ===== TAB: ERRORS ===== -->
+  <section id="tab-errors" class="tab-pane hidden">
+    <div id="errorsEmpty" class="empty hidden">
+      <div style="font-size:32px;">✓</div>
+      <h3>No errors</h3>
+      <p>All sync activity is currently healthy.</p>
+    </div>
+    <div id="errorsList" class="table-wrap hidden">
+      <table class="dt">
+        <thead>
+          <tr>
+            <th>Error description</th>
+            <th>Warehouse</th>
+            <th>Time</th>
+            <th style="text-align:right; width: 240px;">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="errTbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ MODALS ============ -->
+
+<!-- Add Warehouse / Step 1 — Select Warehouse -->
+<div class="modal-backdrop" id="modal-select-wms">
+  <div class="modal lg">
+    <div class="modal-head">
+      <div>
+        <h2 class="modal-title">Add Warehouse</h2>
+        <p class="modal-sub">Step 1 of 5 — Select your warehouse provider</p>
+      </div>
+      <button class="modal-close" onclick="closeModals()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="stepper">
+        <div class="step active"><div class="step-num">1</div>Select</div>
+        <div class="step-line"></div>
+        <div class="step"><div class="step-num">2</div>Connect</div>
+        <div class="step-line"></div>
+        <div class="step"><div class="step-num">3</div>Connected</div>
+        <div class="step-line"></div>
+        <div class="step"><div class="step-num">4</div>Workflow</div>
+        <div class="step-line"></div>
+        <div class="step"><div class="step-num">5</div>Shipment</div>
+      </div>
+      <div class="field">
+        <label>Supported warehouses</label>
+        <input class="input" placeholder="Search warehouses…" oninput="filterWms(this.value)" />
+      </div>
+      <div class="wms-grid" id="wmsGrid"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-ghost" onclick="closeModals()">Cancel</button>
+      <button class="btn-primary" id="step1Next" disabled onclick="goToConnect()">Next: Connect →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Connect Warehouse — confirmation only -->
+<div class="modal-backdrop" id="modal-connect">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <h2 class="modal-title">Connect Warehouse</h2>
+        <p class="modal-sub">Step 2 of 5 — Confirm your selection</p>
+      </div>
+      <button class="modal-close" onclick="closeModals()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="stepper">
+        <div class="step done"><div class="step-num">✓</div>Select</div>
+        <div class="step-line done"></div>
+        <div class="step active"><div class="step-num">2</div>Connect</div>
+        <div class="step-line"></div>
+        <div class="step"><div class="step-num">3</div>Connected</div>
+        <div class="step-line"></div>
+        <div class="step"><div class="step-num">4</div>Workflow</div>
+        <div class="step-line"></div>
+        <div class="step"><div class="step-num">5</div>Shipment</div>
+      </div>
+
+      <div id="connectError" class="banner error hidden">
+        <span>⚠</span>
+        <div>
+          <div class="banner-title">Connection failed</div>
+          <div id="connectErrorMsg">We couldn't reach the warehouse. Please try again or contact support.</div>
+        </div>
+      </div>
+
+      <div class="settings-card" style="text-align:center; padding: 32px 24px; margin-bottom:14px;">
+        <div style="font-size:36px; line-height:1; margin-bottom: 12px;">🏭</div>
+        <div style="font-size: 18px; font-weight: 700; color: #111;" id="confirmWhName">—</div>
+        <div style="color: var(--gray-500); font-size: 14px; margin-top: 4px; display:flex; align-items:center; justify-content:center; gap: 4px;">📍 <span id="confirmWhLoc">—</span></div>
+      </div>
+
+      <p style="font-size:13px; color: var(--gray-500); text-align:center; margin: 0;">
+        Bundle will establish a secure connection on your behalf. Click <strong>Connect</strong> to continue.
+      </p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-ghost" onclick="back('modal-connect','modal-select-wms')">← Back</button>
+      <button class="btn-primary" id="connectBtn" onclick="submitConnect()">Connect</button>
+    </div>
+  </div>
+</div>
+
+<!-- Step 3 — Post-connect message: configure workflow? -->
+<div class="modal-backdrop" id="modal-prompt-config">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <h2 class="modal-title">Warehouse connected</h2>
+        <p class="modal-sub">Step 3 of 5 — Status: <span class="pill pending">Pending</span> — configure workflow settings now?</p>
+      </div>
+      <button class="modal-close" onclick="closeModals()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="banner success">
+        <span>✓</span>
+        <div>
+          <div class="banner-title">Connection successful</div>
+          <div>We've established a connection to <strong id="pendingWmsName">your warehouse</strong>. Your warehouse is in <strong>Pending</strong> status until workflow + shipment settings are saved and the test connection passes.</div>
+        </div>
+      </div>
+      <p style="font-size:13px; color: var(--gray-600);">You can configure now, or do it later from the warehouse list (Configure button).</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-ghost" onclick="skipConfigure()">Configure later</button>
+      <button class="btn-primary" onclick="openWorkflowSettings()">Configure now →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Step 4 — Configure Workflow Settings -->
+<div class="modal-backdrop" id="modal-workflow">
+  <div class="modal xl">
+    <div class="modal-head">
+      <div>
+        <h2 class="modal-title">Configure Workflow Settings</h2>
+        <p class="modal-sub">Step 4 of 5 — Set sync rules for <strong id="wfWhName">your warehouse</strong></p>
+      </div>
+      <button class="modal-close" onclick="closeModals()">×</button>
+    </div>
+    <div class="modal-body" style="background: var(--gray-50);">
+      <div class="stepper">
+        <div class="step done"><div class="step-num">✓</div>Select</div>
+        <div class="step-line done"></div>
+        <div class="step done"><div class="step-num">✓</div>Connect</div>
+        <div class="step-line done"></div>
+        <div class="step done"><div class="step-num">✓</div>Connected</div>
+        <div class="step-line done"></div>
+        <div class="step active"><div class="step-num">4</div>Workflow</div>
+        <div class="step-line"></div>
+        <div class="step"><div class="step-num">5</div>Shipment</div>
+      </div>
+
+      <!-- SKU Fulfilment card -->
+      <div class="settings-card">
+        <div class="settings-card-title">SKU Fulfilment <span style="color:var(--red-600);">*</span></div>
+        <div class="settings-row">
+          <div class="settings-row-text">
+            <div class="settings-row-label">All SKU Fulfilment</div>
+            <div class="settings-row-desc">Fulfil all SKUs in orders sent to this warehouse — required</div>
+          </div>
+          <div class="settings-row-actions">
+            <span class="pill active" style="font-size:10px;">Required</span>
+            <div class="toggle on" id="wfAllSku" onclick="showRequiredMessage()"></div>
+          </div>
+        </div>
+        <div class="settings-row">
+          <div class="settings-row-text">
+            <div class="settings-row-label">Partial SKU Fulfilment</div>
+            <div class="settings-row-desc">Allow partial fulfilment — configure SKU rules in Shopify</div>
+          </div>
+          <div class="settings-row-actions">
+            <span class="pro-pill" onclick="showUpgradeMessage()">🔒 Whale &amp; Dolphin</span>
+            <button class="btn-link-outline" onclick="showUpgradeMessage()">Configure in Shopify ↗</button>
+            <div class="toggle locked" id="wfPartialSku" onclick="showUpgradeMessage()"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Order Sync card -->
+      <div class="settings-card">
+        <div class="settings-card-title">Order Sync</div>
+        <div class="row-2">
+          <div class="field" style="margin-bottom:0;">
+            <label>First Order Sync Date <span style="color:var(--red-600);">*</span></label>
+            <input class="input" type="date" id="wfStart" oninput="updateWorkflowNextBtn()" onchange="updateWorkflowNextBtn()" />
+            <div class="hint">Orders from this date onwards will be synced</div>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label>Order Sync Frequency <span style="color:var(--red-600);">*</span></label>
+            <select class="select" id="wfOrderFreq" onchange="updateWorkflowNextBtn()">
+              <option value="" disabled selected>Select frequency…</option>
+              <option>Every 5 minutes</option>
+              <option>Every 15 minutes</option>
+              <option>Every 30 minutes</option>
+              <option>Every hour</option>
+              <option>Every 6 hours</option>
+              <option>Daily</option>
+            </select>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="settings-row">
+          <div class="settings-row-text">
+            <div class="settings-row-label">Order on Hold Before Fulfilment</div>
+            <div class="settings-row-desc">Delay fulfilment for a set number of hours after order is placed</div>
+          </div>
+          <div class="settings-row-actions">
+            <span class="pro-pill" onclick="showUpgradeMessage()">🔒 Whale &amp; Dolphin</span>
+            <div class="unit-input input-locked" onclick="showUpgradeMessage()">
+              <input type="number" id="wfHoldHrs" value="24" min="0" readonly onclick="showUpgradeMessage()" />
+              <span class="unit-suffix">hrs</span>
+            </div>
+            <div class="toggle locked" id="wfHoldToggle" onclick="showUpgradeMessage()"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inventory Sync card -->
+      <div class="settings-card">
+        <div class="settings-card-title">Inventory Sync</div>
+        <div class="row-2" style="align-items:center;">
+          <div class="field" style="margin-bottom:0;">
+            <label>Inventory Sync Interval <span style="color:var(--red-600);">*</span></label>
+            <select class="select" id="wfInvInterval" onchange="updateWorkflowNextBtn()">
+              <option value="" disabled selected>Select interval…</option>
+              <option>Every 5 minutes</option>
+              <option>Every 15 minutes</option>
+              <option>Every 30 minutes</option>
+              <option>Every hour</option>
+              <option>Every 6 hours</option>
+              <option>Daily</option>
+            </select>
+          </div>
+          <div class="settings-row" style="border:none; padding:0; margin-top:18px;">
+            <div class="settings-row-text">
+              <div class="settings-row-label">Back Order</div>
+              <div class="settings-row-desc">Accept orders for out-of-stock items</div>
+            </div>
+            <div class="settings-row-actions">
+              <span class="pro-pill" onclick="showUpgradeMessage()">🔒 Whale &amp; Dolphin</span>
+              <div class="toggle locked" id="wfBackOrder" onclick="showUpgradeMessage()"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-secondary" onclick="back('modal-workflow','modal-prompt-config')">← Back</button>
+      <button class="btn-primary" id="wfNextBtn" onclick="if(validateWorkflow()) openShipmentSettings()" disabled>Next: Shipment Settings →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Step 5 — Shipment Settings -->
+<div class="modal-backdrop" id="modal-shipment">
+  <div class="modal xl">
+    <div class="modal-head">
+      <div>
+        <h2 class="modal-title">Configure Shipment Settings</h2>
+        <p class="modal-sub">Step 5 of 5 — Set shipping rules for <strong id="shipWhName">your warehouse</strong></p>
+      </div>
+      <button class="modal-close" onclick="closeModals()">×</button>
+    </div>
+    <div class="modal-body" style="background: var(--gray-50);">
+      <div class="stepper">
+        <div class="step done"><div class="step-num">✓</div>Select</div>
+        <div class="step-line done"></div>
+        <div class="step done"><div class="step-num">✓</div>Connect</div>
+        <div class="step-line done"></div>
+        <div class="step done"><div class="step-num">✓</div>Connected</div>
+        <div class="step-line done"></div>
+        <div class="step done"><div class="step-num">✓</div>Workflow</div>
+        <div class="step-line done"></div>
+        <div class="step active"><div class="step-num">5</div>Shipment</div>
+      </div>
+
+      <!-- Country Filter card -->
+      <div class="settings-card">
+        <div class="settings-card-head" style="margin-bottom:14px;">
+          <div>
+            <div class="settings-card-title" style="margin-bottom:2px;">Country Filter <span style="color:var(--red-600);">*</span></div>
+            <div class="settings-card-sub">Restrict shipments to selected countries only</div>
+          </div>
+        </div>
+        <div id="countryFilterBody">
+          <div class="banner info" id="countryScopeBanner" style="margin-bottom:14px;">
+            <span>ℹ</span>
+            <div>
+              <div class="banner-title" id="countryScopeTitle">Shipping scope</div>
+              <div id="countryScopeBody">Eligible destinations are determined by the warehouse location.</div>
+            </div>
+          </div>
+          <div class="search-pill-wrap">
+            <span class="search-ic">🔍</span>
+            <input class="search-pill-input" id="countrySearch" placeholder="Search countries..." oninput="renderCountrySuggest()" onfocus="renderCountrySuggest()" onblur="setTimeout(hideCountrySuggest,150)" />
+          </div>
+          <div class="country-suggest hidden" id="countrySuggest"></div>
+          <div class="country-tags" id="countryTags"></div>
+          <div class="hint" id="countryHint">0 countries selected</div>
+        </div>
+      </div>
+
+      <!-- Shipping Option Mapping card -->
+      <div class="settings-card">
+        <div class="settings-card-title">Shipping Option Mapping <span style="color:var(--red-600);">*</span></div>
+        <div class="settings-card-sub" style="margin-bottom:14px;">Map your shipping methods to warehouse carrier options</div>
+        <table class="map-table">
+          <thead>
+            <tr><th>Shipping Method</th><th>Warehouse Carrier Option</th><th style="width:48px;"></th></tr>
+          </thead>
+          <tbody id="shipMapBody"></tbody>
+        </table>
+        <button class="btn-link" style="margin-top:10px;" onclick="addShipMapRow()">+ Add New Option</button>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-secondary" onclick="back('modal-shipment','modal-workflow')">← Back</button>
+      <button class="btn-primary" id="saveAllConfigBtn" onclick="saveAllConfig()" disabled>Save All Configuration</button>
+    </div>
+  </div>
+</div>
+
+<!-- Waiting for WMS confirmation -->
+<div class="modal-backdrop" id="modal-waiting">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <h2 class="modal-title">Saving configuration…</h2>
+        <p class="modal-sub">Waiting for confirmation from WMS</p>
+      </div>
+    </div>
+    <div class="modal-body" style="text-align:center; padding: 36px 24px;">
+      <div class="spinner lg" style="margin: 0 auto 18px;"></div>
+      <div id="waitingMsg" style="color: var(--gray-600);">Pushing workflow + shipment configuration to WMS…</div>
+      <div class="progress" style="margin-top: 18px; max-width: 320px; margin-left:auto; margin-right:auto;">
+        <div id="waitingProgress"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Test Connection -->
+<div class="modal-backdrop" id="modal-test">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <h2 class="modal-title">Test Connection</h2>
+        <p class="modal-sub">We're sending a test sync to verify the end-to-end integration.</p>
+      </div>
+      <button class="modal-close" onclick="closeModals()">×</button>
+    </div>
+    <div class="modal-body">
+      <div id="testRunning" class="hidden" style="text-align:center; padding: 24px;">
+        <div class="spinner lg" style="margin: 0 auto 14px;"></div>
+        <div style="color: var(--gray-600);">Running test sync…</div>
+      </div>
+      <div id="testPass" class="banner success hidden">
+        <span>✓</span>
+        <div>
+          <div class="banner-title">Test passed</div>
+          <div>Integration is working end-to-end. Warehouse will be set to <strong>Active</strong>.</div>
+        </div>
+      </div>
+      <div id="testFail" class="banner error hidden">
+        <span>⚠</span>
+        <div>
+          <div class="banner-title">Test failed</div>
+          <div id="testFailMsg">Retry or check error details.</div>
+        </div>
+      </div>
+      <div id="testFailActions" class="hidden" style="display:flex; gap:8px; margin-top:12px;">
+        <button class="btn-secondary" onclick="openErrorDetails()">🔍 Check error</button>
+        <button class="btn-primary" onclick="runTest()">↻ Retry</button>
+      </div>
+      <div id="testIntro">
+        <p style="color: var(--gray-600); font-size:13px;">A confirmation email will be sent once the test completes. Press <strong>Run test</strong> to start.</p>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-ghost" id="testCloseBtn" onclick="closeModals()">Close</button>
+      <button class="btn-primary" id="testRunBtn" onclick="runTest()">Run test</button>
+    </div>
+  </div>
+</div>
+
+<!-- Error details (shown from Test failed → "Check error") -->
+<div class="modal-backdrop" id="modal-error-details">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <h2 class="modal-title">Error details</h2>
+        <p class="modal-sub">Test connection — last attempt</p>
+      </div>
+      <button class="modal-close" onclick="back('modal-error-details','modal-test')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="creds-card" style="background: var(--gray-50);">
+        <div class="cred-row"><span class="cred-label">Error code</span><code class="cred-value" id="errCode">ERR_TIMEOUT_4821</code></div>
+        <div class="cred-row"><span class="cred-label">Time</span><code class="cred-value" id="errTime">—</code></div>
+        <div class="cred-row"><span class="cred-label">Endpoint</span><code class="cred-value" id="errEndpoint">/sync/test</code></div>
+        <div class="cred-row" style="align-items:flex-start;"><span class="cred-label" style="padding-top:6px;">Message</span><code class="cred-value" id="errMessage" style="white-space:normal;">Warehouse responded but inventory schema mismatch on SKU field.</code></div>
+      </div>
+      <div style="margin-top:14px; font-size:13px; color: var(--gray-600);">
+        <strong>Suggested next steps</strong>
+        <ul style="padding-left: 18px; margin: 6px 0 0;">
+          <li>Verify the warehouse account is provisioned for inventory sync</li>
+          <li>Check that SKU field naming matches the provider's schema</li>
+          <li>If persistent, contact <a href="#">Bundle support</a> with this error code</li>
+        </ul>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-ghost" onclick="back('modal-error-details','modal-test')">← Back to test</button>
+      <button class="btn-primary" onclick="back('modal-error-details','modal-test'); setTimeout(runTest, 50);">↻ Retry test</button>
+    </div>
+  </div>
+</div>
+
+<!-- Configure existing warehouse — re-uses workflow modal -->
+
+<!-- Pause / Delete confirm -->
+<div class="modal-backdrop" id="modal-confirm">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <h2 class="modal-title" id="confirmTitle">Confirm action</h2>
+        <p class="modal-sub" id="confirmSub">This action will affect the warehouse status.</p>
+      </div>
+      <button class="modal-close" onclick="closeModals()">×</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:14px; color: var(--gray-700);" id="confirmBody">Are you sure?</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-ghost" onclick="closeModals()">Cancel</button>
+      <button class="btn-danger" id="confirmBtn">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- Create ASN — 2-step wizard -->
+<div class="modal-backdrop" id="modal-asn">
+  <div class="modal xl">
+    <div class="modal-head">
+      <div>
+        <h2 class="modal-title">Create ASN</h2>
+        <p class="modal-sub">Step <span id="asnStepNum">1</span> of 2 — <span id="asnStepName">Packing slip</span> for <strong id="asnWhName">warehouse</strong></p>
+      </div>
+      <button class="modal-close" onclick="closeModals()">×</button>
+    </div>
+    <div class="modal-body" style="background: var(--gray-50);">
+      <div class="stepper">
+        <div class="step active" id="asnStep1"><div class="step-num">1</div>Packing slip</div>
+        <div class="step-line"></div>
+        <div class="step" id="asnStep2"><div class="step-num">2</div>Shipping instructions</div>
+      </div>
+
+      <!-- ===== Step 1: Packing slip ===== -->
+      <div id="asnStep1Body">
+        <div style="display:flex; gap:8px; margin-bottom:14px;">
+          <button class="btn-secondary asn-mode active" data-mode="manual" onclick="setAsnMode('manual')">✎ Manual entry</button>
+          <button class="btn-secondary asn-mode" data-mode="csv" onclick="setAsnMode('csv')">⬆ Upload CSV</button>
+          <button class="btn-link" style="margin-left:auto;" onclick="downloadAsnTemplate()">Download CSV template</button>
+        </div>
+
+        <div id="asnManualBox" class="settings-card">
+          <div class="settings-card-title">Packing slip — line items <span style="color:var(--red-600);">*</span></div>
+          <div class="settings-card-sub" style="margin-bottom:10px;">SKU and Quantity are required for each row.</div>
+          <table class="asn-table" id="asnManualTable">
+            <thead>
+              <tr>
+                <th>SKU *</th>
+                <th>Quantity *</th>
+                <th>Batch ID</th>
+                <th>Reference</th>
+                <th>Description</th>
+                <th>Unit Price</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <button class="btn-ghost" onclick="addAsnRow()" style="margin-top:8px;">+ Add row</button>
+        </div>
+
+        <div id="asnCsvBox" class="hidden">
+          <div class="settings-card">
+            <div class="drop" onclick="document.getElementById('asnFile').click()">
+              <div style="font-size:24px;">⬆</div>
+              <div><strong>Click to upload</strong> or drag a CSV file here</div>
+              <div style="font-size:12px; margin-top:4px;">Columns: sku, quantity, batch_id, reference, description, unit_price</div>
+            </div>
+            <input type="file" id="asnFile" accept=".csv" class="hidden" onchange="handleCsv(this)" />
+            <div id="asnCsvErrors" class="banner error hidden" style="margin-top:14px;">
+              <span>⚠</span>
+              <div>
+                <div class="banner-title">CSV has row errors</div>
+                <div id="asnCsvErrorsBody"></div>
+              </div>
+            </div>
+            <div id="asnCsvPreview" class="hidden" style="margin-top:14px;">
+              <div style="font-weight:600; margin-bottom:8px; font-size:13px;">Preview (<span id="asnRowCount">0</span> rows)</div>
+              <div class="table-wrap"><table class="dt" id="asnPreviewTable"></table></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== Step 2: Shipping instructions ===== -->
+      <div id="asnStep2Body" class="hidden">
+        <div class="settings-card">
+          <div class="settings-card-title">Shipping instructions</div>
+          <div class="row-2">
+            <div class="field">
+              <label>Advanced Shipping Notice (ASN) ID (unique) <span style="color:var(--red-600);">*</span></label>
+              <input class="input" id="siAsnId" oninput="updateAsnSendBtn()" />
+            </div>
+            <div class="field">
+              <label>Order number / PO number</label>
+              <input class="input" id="siPo" />
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field"><label>Shipment ID</label><input class="input" id="siShipmentId" /></div>
+            <div class="field">
+              <label>Shipping mode</label>
+              <select class="select" id="siShipMode">
+                <option value="" disabled selected>Select mode…</option>
+                <option>Air</option>
+                <option>Sea</option>
+                <option>Road</option>
+                <option>Rail</option>
+              </select>
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field"><label>Tracking number</label><input class="input" id="siTrackingNum" /></div>
+            <div class="field"><label>Carrier</label><input class="input" id="siCarrier" /></div>
+          </div>
+          <div class="row-3">
+            <div class="field">
+              <label>Supplier</label>
+              <select class="select" id="siSupplier">
+                <option value="" disabled selected>Select supplier…</option>
+                <option>Supplier A</option>
+                <option>Supplier B</option>
+                <option>Supplier C</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Shipping date</label>
+              <input class="input" type="date" id="siShipDate" />
+            </div>
+            <div class="field">
+              <label>Expected arrival date</label>
+              <input class="input" type="date" id="siArrivalDate" />
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label>Quantity of goods container(s)</label>
+              <input class="input" type="number" id="siContainerQty" />
+            </div>
+            <div class="field">
+              <label>Type of goods container(s)</label>
+              <select class="select" id="siContainerType">
+                <option value="" disabled selected>Select type…</option>
+                <option>Carton</option>
+                <option>Pallet</option>
+                <option>Crate</option>
+                <option>Container 20ft</option>
+                <option>Container 40ft</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="address-grid">
+          <div class="settings-card">
+            <div class="settings-card-title">Origin address</div>
+            <div class="row-2">
+              <div class="field"><label>First name</label><input class="input" id="oaFirst" placeholder="Jane" /></div>
+              <div class="field"><label>Last name</label><input class="input" id="oaLast" placeholder="Doe" /></div>
+            </div>
+            <div class="row-2">
+              <div class="field"><label>Email address</label><input class="input" id="oaEmail" placeholder="hello@example.com" /></div>
+              <div class="field"><label>Phone number</label><input class="input" id="oaPhone" placeholder="+1 646 8789 9875" /></div>
+            </div>
+            <div class="field"><label>Billing company name</label><input class="input" id="oaCompany" placeholder="..." /></div>
+            <div class="row-2">
+              <div class="field"><label>Billing address line 1</label><input class="input" id="oaAddr1" placeholder="Example address 1" /></div>
+              <div class="field"><label>Billing address line 2</label><input class="input" id="oaAddr2" placeholder="Suite 202, apt 4" /></div>
+            </div>
+            <div class="row-3">
+              <div class="field"><label>Billing zip code</label><input class="input" id="oaZip" placeholder="12245" /></div>
+              <div class="field"><label>Billing city</label><input class="input" id="oaCity" placeholder="New York" /></div>
+              <div class="field"><label>Billing province / state</label><input class="input" id="oaState" placeholder="New York" /></div>
+            </div>
+            <div class="field">
+              <label>Billing country</label>
+              <select class="select" id="oaCountry"></select>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <div class="settings-card-head">
+              <div class="settings-card-title" style="margin-bottom:0;">Receiver address</div>
+              <button class="btn-link-outline" onclick="copyOriginToReceiver()">⧉ Copy from origin address</button>
+            </div>
+            <div class="row-2">
+              <div class="field"><label>First name</label><input class="input" id="raFirst" placeholder="Jane" /></div>
+              <div class="field"><label>Last name</label><input class="input" id="raLast" placeholder="Doe" /></div>
+            </div>
+            <div class="row-2">
+              <div class="field"><label>Email address</label><input class="input" id="raEmail" placeholder="hello@example.com" /></div>
+              <div class="field"><label>Phone number</label><input class="input" id="raPhone" placeholder="+1 646 8789 9875" /></div>
+            </div>
+            <div class="field"><label>Shipping company name</label><input class="input" id="raCompany" placeholder="..." /></div>
+            <div class="row-2">
+              <div class="field"><label>Shipping address line 1</label><input class="input" id="raAddr1" placeholder="Example address 1" /></div>
+              <div class="field"><label>Shipping address line 2</label><input class="input" id="raAddr2" placeholder="Suite 202, apt 4" /></div>
+            </div>
+            <div class="row-3">
+              <div class="field"><label>Shipping zip code</label><input class="input" id="raZip" placeholder="12245" /></div>
+              <div class="field"><label>Shipping city</label><input class="input" id="raCity" placeholder="New York" /></div>
+              <div class="field"><label>Shipping province / state</label><input class="input" id="raState" placeholder="New York" /></div>
+            </div>
+            <div class="field">
+              <label>Shipping country</label>
+              <select class="select" id="raCountry"></select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-secondary" id="asnBackBtn" onclick="asnBack()">Cancel</button>
+      <button class="btn-primary" id="asnNextBtn" onclick="asnNextOrSend()" disabled>Next: Shipping instructions →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ASN Sent confirmation -->
+<div class="modal-backdrop" id="modal-asn-sent">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <h2 class="modal-title">ASN sent</h2>
+        <p class="modal-sub">Awaiting inbound delivery to the warehouse</p>
+      </div>
+      <button class="modal-close" onclick="closeModals()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="banner success">
+        <span>✓</span>
+        <div>
+          <div class="banner-title">ASN-<span id="asnRef">000</span> sent</div>
+          <div>We'll notify you once inventory is updated. You can view the SOP for inbound handling below.</div>
+        </div>
+      </div>
+      <ul style="font-size:13px; color: var(--gray-600); padding-left: 18px;">
+        <li>System: Delivery inbound to the WF warehouse</li>
+        <li>Email + in-app notification will fire when inventory is updated</li>
+      </ul>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-ghost" onclick="openSOP()">View &amp; Read SOP</button>
+      <button class="btn-primary" onclick="closeModals()">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- SOP modal -->
+<div class="modal-backdrop" id="modal-sop">
+  <div class="modal lg">
+    <div class="modal-head">
+      <div>
+        <h2 class="modal-title">Inbound SOP</h2>
+        <p class="modal-sub">Standard Operating Procedure — warehouse receiving</p>
+      </div>
+      <button class="modal-close" onclick="closeModals()">×</button>
+    </div>
+    <div class="modal-body" style="font-size:13px; color: var(--gray-700); line-height: 1.6;">
+      <div class="banner warn" style="margin-bottom:14px;">
+        <span>📄</span>
+        <div>
+          <div class="banner-title">[Placeholder content]</div>
+          <div>This SOP is sample data for prototyping only. Replace with each warehouse's actual receiving procedure before launch.</div>
+        </div>
+      </div>
+      <ol>
+        <li>Confirm carrier arrival and verify the ASN reference number matches the delivery manifest.</li>
+        <li>Visually inspect cartons for damage. Photograph and log any anomalies before unloading.</li>
+        <li>Scan each carton barcode against the ASN. Flag mismatches in the WMS.</li>
+        <li>Quarantine returns or short-dated stock per expiry policy (≤ 60 days).</li>
+        <li>Put away to bin locations; commit inventory in the WMS.</li>
+        <li>Inventory updated event will fire automatically and notify the merchant.</li>
+      </ol>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-ghost" onclick="closeModals()">Close</button>
+      <button class="btn-primary" onclick="closeModals()">Acknowledge SOP</button>
+    </div>
+  </div>
+</div>
+
+<!-- Contact support -->
+<div class="modal-backdrop" id="modal-support">
+  <div class="modal" style="max-width: 460px;">
+    <div class="modal-head">
+      <div>
+        <h2 class="modal-title">Contact support</h2>
+        <p class="modal-sub" id="supportSub">We'll get back to you within 1 business day</p>
+      </div>
+      <button class="modal-close" onclick="closeModals()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="creds-card" style="background: var(--gray-50);">
+        <div class="cred-row"><span class="cred-label">Error</span><code class="cred-value" id="supportErr" style="white-space:normal;">—</code></div>
+        <div class="cred-row"><span class="cred-label">Warehouse</span><code class="cred-value" id="supportWh">—</code></div>
+        <div class="cred-row"><span class="cred-label">Time</span><code class="cred-value" id="supportTime">—</code></div>
+      </div>
+      <p style="font-size:13px; color: var(--gray-600); margin: 14px 0 0;">
+        Our support team will receive this error context and reach out via email.
+      </p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-ghost" onclick="closeModals()">Cancel</button>
+      <button class="btn-primary" onclick="closeModals(); toast('✉', 'Support ticket opened. We’ll be in touch.');">Send to support</button>
+    </div>
+  </div>
+</div>
+
+<!-- Upgrade message -->
+<div class="modal-backdrop" id="modal-upgrade">
+  <div class="modal" style="max-width: 460px;">
+    <div class="modal-head">
+      <div>
+        <h2 class="modal-title">🔒 Upgrade required</h2>
+        <p class="modal-sub">Whale &amp; Dolphin plans</p>
+      </div>
+      <button class="modal-close" onclick="closeUpgrade()">×</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:14px; color: var(--gray-700); margin: 0 0 12px;">
+        This feature is available for <strong>Whale</strong> and <strong>Dolphin</strong> plans.
+      </p>
+      <p style="font-size:13px; color: var(--gray-500); margin: 0;">
+        Please contact us to upgrade your plan and unlock partial SKU fulfilment, order hold rules, and back-order handling.
+      </p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-ghost" onclick="closeUpgrade()">Not now</button>
+      <button class="btn-primary" onclick="closeUpgrade(); toast('✉', 'We’ll be in touch within 1 business day.');">Contact us</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ NEW: Connection Queued modal (Step 2b) ============ -->
+<div class="modal-backdrop" id="modal-connect-queued">
+  <div class="modal" style="max-width: 480px;">
+    <div class="modal-head">
+      <div>
+        <h2 class="modal-title">Connection request sent</h2>
+        <p class="modal-sub">Step 2 of 5 — We're setting things up</p>
+      </div>
+    </div>
+    <div class="modal-body" style="text-align: center; padding: 36px 28px;">
+      <div style="width: 64px; height: 64px; background: #EDE9FE; border-radius: 50%;
+                  display: flex; align-items: center; justify-content: center;
+                  font-size: 30px; margin: 0 auto 20px;">📬</div>
+      <h3 style="font-size: 17px; font-weight: 700; margin: 0 0 10px; color: #111;">
+        You're on your way, <span id="queuedWhName">warehouse</span>!
+      </h3>
+      <p style="font-size: 14px; color: var(--gray-600); line-height: 1.6; margin: 0 0 20px;">
+        The connection will be set up shortly. We'll let you know through
+        <strong>email</strong> and <strong>in-app notification</strong> once it's finished.
+      </p>
+      <div class="banner info" style="text-align: left; margin-bottom: 0;">
+        <span>ℹ</span>
+        <div>This usually takes a few minutes. No action needed from you right now — just sit tight.</div>
+      </div>
+    </div>
+    <div class="modal-foot" style="justify-content: flex-end;">
+      <button class="btn-primary" onclick="confirmQueuedConnection()">Got it</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Notification panel ============ -->
+<div class="notif-panel" id="notifPanel">
+  <div class="notif-head">
+    <span class="notif-title">Notifications</span>
+    <button class="notif-mark-read" onclick="markAllRead()">Mark all as read</button>
+  </div>
+  <div class="notif-list" id="notifList">
+    <div class="notif-empty">No notifications yet.</div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"><span id="toastIcon">✓</span><span id="toastMsg"></span></div>
+
+<script>
+/* ============================================================
+   STATE
+   ============================================================ */
+const state = {
+  warehouses: [
+    {
+      id: 'wh-seed-1',
+      name: 'Wayfindr SL US 1',
+      location: 'California',
+      country: 'USA',
+      status: 'active',
+      lastSync: new Date().toLocaleString('en-GB', { hour12: false }).replace(',', ' |'),
+      errors: 0,
+      provider: 'sl-us-1',
+      auth: { username: 'bundle.wayfindr.sl-us-1', email: 'connect+wayfindr-sl-us-1@bundle.app', password: '••••••••••••' },
+      config: {
+        workflow: {
+          startDate: new Date(Date.now() - 14*86400000).toISOString().slice(0,10),
+          orderFreq: 'Every 15 minutes',
+          invInterval: 'Every 30 minutes',
+          holdHrs: 24, holdOn: false,
+          allSku: true, partialSku: false, backOrder: false,
+        },
+        shipment: {
+          countries: ['United States', 'Canada', 'Mexico'],
+          shipMap: [
+            { method: 'Standard',  carrier: 'USPS Ground',     isCustomMethod: false },
+            { method: 'Express',   carrier: 'FedEx 2-Day',     isCustomMethod: false },
+            { method: 'Overnight', carrier: 'FedEx Overnight', isCustomMethod: false },
+          ],
+          scope: 'North America',
+        },
+        savedAt: new Date().toISOString(),
+      },
+    },
+    {
+      id: 'wh-seed-2',
+      name: 'Wayfindr CA Canada 1',
+      location: 'Toronto',
+      country: 'Canada',
+      status: 'pending',
+      lastSync: '—',
+      errors: 0,
+      provider: 'ca-can-1',
+      auth: { username: 'bundle.wayfindr.ca-can-1', email: 'connect+wayfindr-ca-can-1@bundle.app', password: '••••••••••••' },
+    },
+    {
+      id: 'wh-seed-3',
+      name: 'Wayfindr SL US 2',
+      location: 'Texas',
+      country: 'USA',
+      status: 'waiting_connection',
+      lastSync: '—',
+      errors: 0,
+      provider: 'sl-us-2',
+      auth: { username: 'bundle.wayfindr.sl-us-2', email: 'connect+wayfindr-sl-us-2@bundle.app', password: '••••••••••••' },
+    },
+  ],
+  newWarehouse: null, // built during add flow
+  selectedWms: null,
+  csvRows: null,
+  csvHasErrors: false,
+  errorRows: [],
+  notifications: [
+    {
+      id: 'notif-seed-1',
+      type: 'connection_success',
+      warehouseId: 'wh-seed-3',
+      warehouseName: 'Wayfindr SL US 2',
+      time: '2 minutes ago',
+      read: false,
+    },
+  ],
+};
+
+const warehouseCatalog = [
+  { id: 'sl-us-1',  name: 'Wayfindr SL US 1',     location: 'California', country: 'USA' },
+  { id: 'sl-us-2',  name: 'Wayfindr SL US 2',     location: 'Texas',      country: 'USA' },
+  { id: 'wt-hk',    name: 'Wayfindr WT Hongkong', location: 'Hongkong',   country: 'Hong Kong' },
+  { id: 'ds-hk',    name: 'Wayfindr DS Hongkong', location: 'Hongkong',   country: 'Hong Kong' },
+  { id: 'ca-can-1', name: 'Wayfindr CA Canada 1', location: 'Toronto',    country: 'Canada' },
+  { id: 'ca-can-2', name: 'Wayfindr CA Canada 2', location: 'Calgary',    country: 'Canada' },
+];
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+function renderWarehouses() {
+  const list = document.getElementById('warehouseList');
+  const empty = document.getElementById('warehouseEmpty');
+  if (state.warehouses.length === 0) {
+    list.innerHTML = '';
+    empty.classList.remove('hidden');
+    return;
+  }
+  empty.classList.add('hidden');
+  list.innerHTML = state.warehouses.map(wh => `
+    <div class="wh-card" data-id="${wh.id}">
+      <div class="wh-icon">🏭</div>
+      <div class="wh-body">
+        <div class="wh-name-row">
+          <span class="wh-name">${wh.name}</span>
+          <span class="pill ${wh.status}">${prettyStatus(wh.status)}</span>
+        </div>
+        <div class="wh-meta">📍 ${wh.location}</div>
+        <div class="wh-sync">
+          <span>Last synced: ${wh.lastSync}</span>
+        </div>
+      </div>
+      <div class="wh-actions">
+        ${actionButtons(wh)}
+      </div>
+    </div>
+  `).join('');
+}
+
+function actionButtons(wh) {
+  if (wh.status === 'waiting_connection') {
+    return `
+      <div style="display:flex; align-items:center; gap:6px; color:var(--gray-500); font-size:13px;">
+        <span class="spinner"></span> Setting up connection…
+      </div>
+      <button class="icon-btn-danger" title="Delete" onclick="confirmDelete('${wh.id}')">🗑</button>
+    `;
+  }
+  if (wh.status === 'pending') {
+    return `
+      <button class="icon-btn" onclick="configureExisting('${wh.id}')">⚙ Configure</button>
+      <button class="icon-btn-danger" title="Delete" onclick="confirmDelete('${wh.id}')">🗑</button>
+    `;
+  }
+  if (wh.status === 'paused') {
+    return `
+      <button class="icon-btn" onclick="resumeWarehouse('${wh.id}')">▶ Resume</button>
+      <button class="icon-btn-danger" title="Delete" onclick="confirmDelete('${wh.id}')">🗑</button>
+    `;
+  }
+  // active / syncing / error
+  return `
+    <button class="icon-btn" onclick="openAsn('${wh.id}')">📦 Create ASN</button>
+    <button class="icon-btn" onclick="syncNow('${wh.id}')">↻ Sync</button>
+    <button class="icon-btn" onclick="confirmPause('${wh.id}')">⏸ Pause</button>
+    <button class="icon-btn" onclick="configureExisting('${wh.id}')">⚙ Configure</button>
+    <button class="icon-btn-danger" title="Delete" onclick="confirmDelete('${wh.id}')">🗑</button>
+  `;
+}
+
+function prettyStatus(s) {
+  return { active: 'Active', syncing: 'Syncing', error: 'Error', pending: 'Pending', paused: 'Paused', waiting_connection: 'Waiting Connection' }[s] || s;
+}
+
+
+/* ============================================================
+   TABS
+   ============================================================ */
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.add('hidden'));
+  document.getElementById('tab-' + name).classList.remove('hidden');
+  if (name === 'statistics') { renderStatsFilter(); renderChart(); toggleStatsEmpty(); }
+  if (name === 'errors') renderErrors();
+}
+
+/* ============================================================
+   ERRORS TAB
+   ============================================================ */
+function seedErrorsForWarehouse(wh) {
+  // Seed 1–2 sample errors for demo when a warehouse first becomes Active
+  const now = new Date();
+  const fmt = (offsetMin) => {
+    const d = new Date(now.getTime() - offsetMin * 60000);
+    return d.toLocaleString('en-GB', { hour12: false });
+  };
+  state.errorRows.push({
+    id: 'e-' + Date.now() + '-1',
+    description: 'Inventory sync — schema mismatch on SKU field',
+    warehouse: wh.name,
+    time: fmt(14),
+  });
+  state.errorRows.push({
+    id: 'e-' + Date.now() + '-2',
+    description: 'Order sync — address validation timed out',
+    warehouse: wh.name,
+    time: fmt(43),
+  });
+}
+
+function renderErrors() {
+  const list = document.getElementById('errorsList');
+  const empty = document.getElementById('errorsEmpty');
+  const tbody = document.getElementById('errTbody');
+  if (!state.errorRows || state.errorRows.length === 0) {
+    list.classList.add('hidden');
+    empty.classList.remove('hidden');
+    updateErrorsCount();
+    return;
+  }
+  empty.classList.add('hidden');
+  list.classList.remove('hidden');
+  tbody.innerHTML = state.errorRows.map(e => `
+    <tr data-id="${e.id}">
+      <td>${e.description}</td>
+      <td>${e.warehouse}</td>
+      <td>${e.time}</td>
+      <td style="text-align:right; white-space:nowrap;">
+        <button class="action-link" onclick="retryError('${e.id}')">Retry</button>
+        <span class="action-sep">·</span>
+        <button class="action-link" onclick="contactSupportForError('${e.id}')">Get help</button>
+      </td>
+    </tr>
+  `).join('');
+  updateErrorsCount();
+}
+
+function updateErrorsCount() {
+  const el = document.getElementById('errorsCount');
+  if (!el) return;
+  const n = (state.errorRows || []).length;
+  el.textContent = n;
+  el.classList.toggle('hidden', n === 0);
+}
+
+function retryError(id) {
+  const row = state.errorRows.find(r => r.id === id);
+  if (!row) return;
+  toast('↻', `Retrying: ${row.description}…`);
+  setTimeout(() => {
+    state.errorRows = state.errorRows.filter(r => r.id !== id);
+    renderErrors();
+    toast('✓', 'Retry succeeded — error resolved.');
+  }, 1100);
+}
+
+function contactSupportForError(id) {
+  const row = state.errorRows.find(r => r.id === id);
+  if (!row) return;
+  document.getElementById('supportErr').textContent = row.description;
+  document.getElementById('supportWh').textContent = row.warehouse;
+  document.getElementById('supportTime').textContent = row.time;
+  openModal('modal-support');
+}
+
+function renderStatsFilter() {
+  const sel = document.getElementById('statsWarehouse');
+  const prev = sel.value;
+  const opts = ['<option>All warehouses</option>']
+    .concat(state.warehouses.map(w => `<option>${w.name}</option>`));
+  sel.innerHTML = opts.join('');
+  if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+}
+
+function toggleStatsEmpty() {
+  const isEmpty = state.warehouses.length === 0;
+  document.getElementById('statsEmpty').classList.toggle('hidden', !isEmpty);
+  // Hide cards + chart when empty
+  document.querySelectorAll('#tab-statistics .kpi-grid, #tab-statistics .chart-card, #tab-statistics .filter-bar')
+    .forEach(el => el.classList.toggle('hidden', isEmpty));
+}
+
+/* ============================================================
+   ADD WAREHOUSE FLOW
+   ============================================================ */
+function openAddWarehouse() {
+  state.selectedWms = null;
+  state.workflowEntered = false;
+  state.newWarehouse = null;
+  state.configuringId = null;
+  document.getElementById('step1Next').disabled = true;
+  renderWmsGrid('');
+  openModal('modal-select-wms');
+}
+
+function renderWmsGrid(filter) {
+  const grid = document.getElementById('wmsGrid');
+  const q = (filter || '').toLowerCase();
+  grid.innerHTML = warehouseCatalog
+    .filter(w => w.name.toLowerCase().includes(q) || w.location.toLowerCase().includes(q))
+    .map(w => `
+      <div class="wms-card ${state.selectedWms === w.id ? 'selected' : ''}" onclick="selectWms('${w.id}')">
+        <div class="wms-logo">${w.name.charAt(0)}</div>
+        <div class="wms-name">${w.name}</div>
+        <div class="wms-meta">📍 ${w.location}</div>
+      </div>
+    `).join('');
+}
+
+function filterWms(v) { renderWmsGrid(v); }
+
+function selectWms(id) {
+  state.selectedWms = id;
+  document.getElementById('step1Next').disabled = false;
+  renderWmsGrid(document.querySelector('#modal-select-wms input').value);
+}
+
+function goToConnect() {
+  const wh = warehouseCatalog.find(w => w.id === state.selectedWms);
+  document.getElementById('confirmWhName').textContent = wh.name;
+  document.getElementById('confirmWhLoc').textContent = wh.location;
+  document.getElementById('connectError').classList.add('hidden');
+  // Generate creds silently in the background (not surfaced to the user)
+  state.autoCreds = {
+    username: `bundle.wayfindr.${wh.id}`,
+    email: `connect+wayfindr-${wh.id}@bundle.app`,
+    password: generatePassword(),
+  };
+  closeModalById('modal-select-wms');
+  openModal('modal-connect');
+}
+
+function generatePassword() {
+  const set = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789!@#$%';
+  let out = '';
+  for (let i = 0; i < 20; i++) out += set.charAt(Math.floor(Math.random() * set.length));
+  return out;
+}
+function maskPwd(p) { return '•'.repeat(p.length); }
+
+function togglePwd() {
+  const el = document.getElementById('autoPassword');
+  const shown = el.dataset.shown === '1';
+  if (shown) { el.textContent = maskPwd(el.dataset.real); el.dataset.shown = '0'; }
+  else { el.textContent = el.dataset.real; el.dataset.shown = '1'; }
+}
+
+function copyCred(id, isPwd) {
+  const el = document.getElementById(id);
+  const text = isPwd ? el.dataset.real : el.textContent;
+  navigator.clipboard?.writeText(text);
+  toast('⧉', 'Copied to clipboard');
+}
+
+function submitConnect() {
+  const wh = warehouseCatalog.find(w => w.id === state.selectedWms);
+  if (!wh) return;
+  const btn = document.getElementById('connectBtn');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Connecting…';
+  setTimeout(() => {
+    btn.disabled = false; btn.innerHTML = 'Connect';
+    // Create warehouse in waiting_connection state (async connection)
+    state.newWarehouse = {
+      id: 'wh-' + Date.now(),
+      name: wh.name,
+      location: wh.location,
+      country: wh.country,
+      status: 'waiting_connection',
+      lastSync: '—',
+      errors: 0,
+      provider: wh.id,
+      auth: { ...state.autoCreds },
+    };
+    document.getElementById('queuedWhName').textContent = wh.name;
+    closeModalById('modal-connect');
+    openModal('modal-connect-queued');
+  }, 1100);
+}
+
+function confirmQueuedConnection() {
+  // Save warehouse as waiting_connection, queue a notification, redirect to list
+  const wh = state.newWarehouse;
+  if (wh) {
+    state.warehouses.push(wh);
+    // Add a notification that will arrive when connection succeeds
+    const notifId = 'notif-' + Date.now();
+    state.notifications.push({
+      id: notifId,
+      type: 'connection_success',
+      warehouseId: wh.id,
+      warehouseName: wh.name,
+      time: 'Just now',
+      read: false,
+    });
+    renderWarehouses();
+    updateBellBadge();
+  }
+  state.newWarehouse = null;
+  closeModals();
+  toast('📬', `${wh ? wh.name : 'Warehouse'} — we'll notify you when the connection is ready.`);
+}
+
+function skipConfigure() {
+  if (state.newWarehouse) {
+    // Coming from new-add flow: save the warehouse
+    state.warehouses.push(state.newWarehouse);
+    renderWarehouses();
+    closeModals();
+    toast('ℹ', `${state.newWarehouse.name} saved as Pending. Configure later from the list.`);
+    state.newWarehouse = null;
+  } else if (state.configuringId) {
+    // Coming from notification flow: warehouse already in list
+    closeModals();
+    toast('ℹ', 'Configure later from the warehouse list.');
+    state.configuringId = null;
+  }
+}
+
+function activeWarehouseRef() {
+  if (state.newWarehouse) return state.newWarehouse;
+  if (state.configuringId) return state.warehouses.find(w => w.id === state.configuringId) || null;
+  return null;
+}
+
+function restoreWorkflowFields(wf) {
+  document.getElementById('wfStart').value = wf.startDate || '';
+  if (wf.orderFreq) {
+    document.getElementById('wfOrderFreq').value = wf.orderFreq;
+  } else { document.getElementById('wfOrderFreq').selectedIndex = 0; }
+  if (wf.invInterval) {
+    document.getElementById('wfInvInterval').value = wf.invInterval;
+  } else { document.getElementById('wfInvInterval').selectedIndex = 0; }
+  document.getElementById('wfAllSku').classList.toggle('on', wf.allSku !== false);
+  // Partial SKU / Order on Hold / Back Order are locked premium features.
+  // Always render them as off regardless of any stored value.
+  document.getElementById('wfPartialSku').classList.remove('on');
+  document.getElementById('wfHoldToggle').classList.remove('on');
+  document.getElementById('wfHoldHrs').value = 24;
+  document.getElementById('wfBackOrder').classList.remove('on');
+}
+
+function clearWorkflowFields() {
+  document.getElementById('wfStart').value = '';
+  document.getElementById('wfOrderFreq').selectedIndex = 0;
+  document.getElementById('wfInvInterval').selectedIndex = 0;
+  document.getElementById('wfAllSku').classList.add('on');
+  document.getElementById('wfPartialSku').classList.remove('on');
+  document.getElementById('wfHoldToggle').classList.remove('on');
+  document.getElementById('wfHoldHrs').value = 24;
+  document.getElementById('wfBackOrder').classList.remove('on');
+}
+
+function openWorkflowSettings() {
+  closeModalById('modal-prompt-config');
+  const wh = activeWarehouseRef();
+  const whName = wh ? wh.name : 'your warehouse';
+  document.getElementById('wfWhName').textContent = whName;
+  document.getElementById('shipWhName').textContent = whName;
+  // On first entry to this modal in the current flow:
+  //   - if the warehouse already has a saved config, restore it
+  //   - otherwise reset to empty defaults
+  if (!state.workflowEntered) {
+    if (wh && wh.config && wh.config.workflow) {
+      restoreWorkflowFields(wh.config.workflow);
+    } else {
+      clearWorkflowFields();
+    }
+    state.workflowEntered = true;
+  }
+  openModal('modal-workflow');
+  updateWorkflowNextBtn();
+}
+
+function isWorkflowComplete() {
+  const dateEl = document.getElementById('wfStart');
+  const freqEl = document.getElementById('wfOrderFreq');
+  const intvEl = document.getElementById('wfInvInterval');
+  if (!dateEl || !freqEl || !intvEl) return false;
+  // selectedIndex > 0 protects against browsers auto-selecting the first
+  // non-disabled option when the placeholder is disabled+selected.
+  return !!(dateEl.value && freqEl.selectedIndex > 0 && intvEl.selectedIndex > 0);
+}
+
+function updateWorkflowNextBtn() {
+  const btn = document.getElementById('wfNextBtn');
+  if (btn) btn.disabled = !isWorkflowComplete();
+}
+
+function validateWorkflow() { return isWorkflowComplete(); }
+
+function openShipmentSettings() {
+  try {
+    initShipmentSettings();
+  } catch (e) {
+    console.error('initShipmentSettings failed:', e);
+    toast('⚠', 'Could not open Shipment Settings — see console.');
+    return; // keep workflow modal open so user isn't dropped on warehouse list
+  }
+  closeModalById('modal-workflow');
+  openModal('modal-shipment');
+}
+
+/* ---- Toggles ---- */
+function toggleSwitch(el) {
+  if (el.classList.contains('locked')) { showUpgradeMessage(); return; }
+  el.classList.toggle('on');
+}
+function showUpgradeMessage() {
+  openModal('modal-upgrade');
+}
+function closeUpgrade() {
+  // Close ONLY the upgrade modal — keep the underlying workflow modal open
+  closeModalById('modal-upgrade');
+}
+function showRequiredMessage() {
+  toast('ℹ', 'All SKU Fulfilment is required for warehouse integration.');
+}
+function togglePartialSku(el) {
+  // "All SKU Fulfilment" is mutually exclusive with "Partial SKU Fulfilment"
+  el.classList.toggle('on');
+  const partial = document.getElementById('wfPartialSku');
+  if (el.classList.contains('on')) {
+    partial.classList.remove('on');
+  }
+}
+function toggleCountryFilter(el) {
+  el.classList.toggle('on');
+  const body = document.getElementById('countryFilterBody');
+  body.classList.toggle('hidden', !el.classList.contains('on'));
+}
+
+/* ---- Country filter — location-driven scopes ---- */
+const NORTH_AMERICA = ['United States', 'Canada', 'Mexico'];
+const EUROPE = ['United Kingdom','Germany','France','Netherlands','Spain','Italy','Sweden','Norway','Denmark','Ireland','Belgium','Austria','Switzerland','Portugal','Finland','Poland'];
+const WORLDWIDE = [
+  ...NORTH_AMERICA, ...EUROPE,
+  'Australia','Japan','Singapore','Hong Kong','South Korea','New Zealand','Brazil','India','UAE','Thailand','Malaysia','Indonesia','Vietnam','Philippines','South Africa','Argentina','Chile'
+];
+
+function getScopeForLocation(loc) {
+  if (loc === 'USA' || loc === 'Canada') return { name: 'North America', countries: NORTH_AMERICA };
+  if (loc === 'UK') return { name: 'Europe', countries: EUROPE };
+  if (loc === 'Hong Kong') return { name: 'Worldwide', countries: WORLDWIDE };
+  return { name: 'All', countries: WORLDWIDE };
+}
+
+function getActiveWarehouseLocation() {
+  // Returns the shipping-scope key (country), not the display location (city/state)
+  if (state.newWarehouse) return state.newWarehouse.country || state.newWarehouse.location;
+  if (state.configuringId) {
+    const wh = state.warehouses.find(w => w.id === state.configuringId);
+    return wh ? (wh.country || wh.location) : 'USA';
+  }
+  return 'USA';
+}
+
+function initShipmentSettings() {
+  const loc = getActiveWarehouseLocation();
+  const scope = getScopeForLocation(loc);
+  state.shipScope = scope;
+  // Initialize state BEFORE any render functions read it
+  state.shipCountries = [];
+  state.shipMap = [];
+
+  // If the warehouse has a previously saved shipment config, restore it
+  const wh = activeWarehouseRef();
+  if (wh && wh.config && wh.config.shipment) {
+    const s = wh.config.shipment;
+    state.shipCountries = Array.isArray(s.countries) ? s.countries.slice() : [];
+    state.shipMap = Array.isArray(s.shipMap) ? JSON.parse(JSON.stringify(s.shipMap)) : [];
+    const toggle = document.getElementById('shipCountryToggle');
+    if (toggle) toggle.classList.toggle('on', s.countryFilterOn !== false);
+  }
+
+  // Banner text
+  document.getElementById('countryScopeTitle').textContent =
+    `Shipping scope: ${scope.name}`;
+  const bodyMsg = (scope.name === 'Worldwide')
+    ? `${loc} warehouses can ship anywhere in the world. Add at least one country to enable this warehouse.`
+    : `${loc} warehouses can only ship within ${scope.name}. Add at least one country from the allowed list to continue.`;
+  document.getElementById('countryScopeBody').textContent = bodyMsg;
+
+  renderCountryTags();
+  renderShipMap();
+
+  const s = document.getElementById('countrySearch'); if (s) s.value = '';
+  hideCountrySuggest();
+  refreshSaveBtn();
+}
+
+function renderCountrySuggest() {
+  const q = document.getElementById('countrySearch').value.trim().toLowerCase();
+  const allowed = (state.shipScope && state.shipScope.countries) || WORLDWIDE;
+  const list = allowed
+    .filter(c => !state.shipCountries.includes(c))
+    .filter(c => !q || c.toLowerCase().includes(q))
+    .slice(0, 8);
+  const box = document.getElementById('countrySuggest');
+  if (!list.length) {
+    if (q) {
+      box.innerHTML = `<div class="country-suggest-item" style="color:var(--gray-500); cursor:default;">No match within ${state.shipScope.name}</div>`;
+      box.classList.remove('hidden');
+    } else {
+      box.classList.add('hidden');
+    }
+    return;
+  }
+  box.innerHTML = list.map(c => `<div class="country-suggest-item" onmousedown="addCountry('${c.replace(/'/g, "&#39;")}')">${c}</div>`).join('');
+  box.classList.remove('hidden');
+}
+function hideCountrySuggest() { document.getElementById('countrySuggest').classList.add('hidden'); }
+function addCountry(c) {
+  if (!state.shipCountries.includes(c)) state.shipCountries.push(c);
+  document.getElementById('countrySearch').value = '';
+  renderCountryTags();
+  hideCountrySuggest();
+}
+function removeCountry(c) {
+  state.shipCountries = state.shipCountries.filter(x => x !== c);
+  renderCountryTags();
+}
+function renderCountryTags() {
+  const wrap = document.getElementById('countryTags');
+  wrap.innerHTML = state.shipCountries.map(c =>
+    `<span class="country-tag">${c} <span class="x" onclick="removeCountry('${c.replace(/'/g, "&#39;")}')">✕</span></span>`
+  ).join('');
+  const hint = document.getElementById('countryHint');
+  const n = state.shipCountries.length;
+  hint.textContent = n === 0
+    ? 'Required — add at least one country.'
+    : `${n} countr${n === 1 ? 'y' : 'ies'} selected — orders shipping to other countries will not be sent to this warehouse`;
+  hint.style.color = n === 0 ? 'var(--red-600)' : '';
+  refreshSaveBtn();
+}
+
+/* ---- Shipping option mapping (mandatory, ≥1 complete row) ---- */
+const METHOD_OPTIONS = ['Standard', 'Express', 'Overnight'];
+const CARRIER_OPTIONS = [
+  'USPS Ground','USPS Priority','FedEx Ground','FedEx 2-Day','FedEx Overnight',
+  'UPS Ground','UPS 2nd Day Air','UPS Next Day Air','DHL Express','DPD Classic',
+  'Royal Mail Tracked','Canada Post Expedited','Hongkong Post','SF Express'
+];
+
+function renderShipMap() {
+  const tbody = document.getElementById('shipMapBody');
+  if (!state.shipMap.length) {
+    tbody.innerHTML = `
+      <tr><td colspan="3" style="padding:18px; text-align:center; color: var(--gray-500); font-size:13px;">
+        No shipping methods configured yet. Add at least one to continue.
+      </td></tr>`;
+    refreshSaveBtn();
+    return;
+  }
+  tbody.innerHTML = state.shipMap.map((r, i) => `
+    <tr>
+      <td>${renderMethodCell(r, i)}</td>
+      <td>
+        <select class="select" onchange="updateShipMap(${i},'carrier',this.value); refreshSaveBtn();">
+          <option value="" ${!r.carrier ? 'selected' : ''} disabled>Select carrier…</option>
+          ${CARRIER_OPTIONS.map(c => `<option ${c === r.carrier ? 'selected' : ''}>${c}</option>`).join('')}
+        </select>
+      </td>
+      <td style="text-align:right;"><button class="trash" onclick="removeShipMapRow(${i})">🗑</button></td>
+    </tr>
+  `).join('');
+  refreshSaveBtn();
+}
+
+function renderMethodCell(r, i) {
+  if (r.isCustomMethod) {
+    return `
+      <div style="display:flex; gap:6px; align-items:center;">
+        <input class="input" placeholder="Custom method name" value="${escapeAttr(r.method || '')}" oninput="updateShipMap(${i},'method',this.value); refreshSaveBtn();" />
+        <button class="btn-ghost" title="Back to dropdown" onclick="resetMethodDropdown(${i})" style="padding:6px 8px;">↺</button>
+      </div>`;
+  }
+  return `
+    <select class="select" onchange="onMethodChange(${i}, this.value)">
+      <option value="" ${!r.method ? 'selected' : ''} disabled>Select method…</option>
+      ${METHOD_OPTIONS.map(m => `<option ${m === r.method ? 'selected' : ''}>${m}</option>`).join('')}
+      <option value="__other">Other…</option>
+    </select>`;
+}
+
+function onMethodChange(i, val) {
+  if (val === '__other') {
+    state.shipMap[i].isCustomMethod = true;
+    state.shipMap[i].method = '';
+  } else {
+    state.shipMap[i].isCustomMethod = false;
+    state.shipMap[i].method = val;
+  }
+  renderShipMap();
+}
+
+function resetMethodDropdown(i) {
+  state.shipMap[i].isCustomMethod = false;
+  state.shipMap[i].method = '';
+  renderShipMap();
+}
+
+function updateShipMap(i, field, val) { state.shipMap[i][field] = val; }
+
+function addShipMapRow() {
+  state.shipMap.push({ method: '', carrier: '', isCustomMethod: false });
+  renderShipMap();
+}
+
+function removeShipMapRow(i) {
+  state.shipMap.splice(i, 1);
+  renderShipMap();
+}
+
+function hasValidShipMap() {
+  if (!Array.isArray(state.shipMap)) return false;
+  return state.shipMap.some(r => r && r.method && String(r.method).trim() && r.carrier);
+}
+
+function refreshSaveBtn() {
+  const btn = document.getElementById('saveAllConfigBtn');
+  if (!btn) return;
+  const countriesOk = Array.isArray(state.shipCountries) && state.shipCountries.length > 0;
+  btn.disabled = !(hasValidShipMap() && countriesOk);
+}
+
+function escapeAttr(s) { return String(s).replace(/"/g, '&quot;'); }
+
+function captureCurrentConfig() {
+  return {
+    workflow: {
+      startDate: document.getElementById('wfStart').value,
+      orderFreq: document.getElementById('wfOrderFreq').value,
+      invInterval: document.getElementById('wfInvInterval').value,
+      holdHrs: document.getElementById('wfHoldHrs').value,
+      holdOn: document.getElementById('wfHoldToggle').classList.contains('on'),
+      allSku: document.getElementById('wfAllSku').classList.contains('on'),
+      partialSku: document.getElementById('wfPartialSku').classList.contains('on'),
+      backOrder: document.getElementById('wfBackOrder').classList.contains('on'),
+    },
+    shipment: {
+      countries: Array.isArray(state.shipCountries) ? state.shipCountries.slice() : [],
+      shipMap: Array.isArray(state.shipMap) ? JSON.parse(JSON.stringify(state.shipMap)) : [],
+      scope: state.shipScope ? state.shipScope.name : null,
+    },
+    savedAt: new Date().toISOString(),
+  };
+}
+
+function saveAllConfig() {
+  // Capture and persist config to the active warehouse
+  const wh = activeWarehouseRef();
+  if (wh) wh.config = captureCurrentConfig();
+  closeModalById('modal-shipment');
+  openModal('modal-waiting');
+  const bar = document.getElementById('waitingProgress');
+  const msg = document.getElementById('waitingMsg');
+  let p = 0;
+  const steps = [
+    [25, 'Validating workflow settings…'],
+    [55, 'Pushing shipment mapping to WMS…'],
+    [85, 'Awaiting WMS acknowledgement…'],
+    [100, 'Configuration confirmed.'],
+  ];
+  let i = 0;
+  const t = setInterval(() => {
+    if (i >= steps.length) {
+      clearInterval(t);
+      closeModalById('modal-waiting');
+      // Open Test Connection
+      resetTestModal();
+      openModal('modal-test');
+      return;
+    }
+    const [v, label] = steps[i++];
+    bar.style.width = v + '%';
+    msg.textContent = label;
+  }, 600);
+}
+
+function resetTestModal() {
+  document.getElementById('testIntro').classList.remove('hidden');
+  document.getElementById('testRunning').classList.add('hidden');
+  document.getElementById('testPass').classList.add('hidden');
+  document.getElementById('testFail').classList.add('hidden');
+  document.getElementById('testFailActions').classList.add('hidden');
+  // Left ghost button = Close, always visible during run
+  const closeBtn = document.getElementById('testCloseBtn');
+  closeBtn.classList.remove('hidden');
+  closeBtn.textContent = 'Close';
+  closeBtn.className = 'btn-ghost';
+  closeBtn.onclick = closeModals;
+  // Right primary button = Run test → becomes Done on success
+  const runBtn = document.getElementById('testRunBtn');
+  runBtn.classList.remove('hidden');
+  runBtn.textContent = 'Run test';
+  runBtn.className = 'btn-primary';
+  runBtn.onclick = runTest;
+  runBtn.disabled = false;
+}
+
+function runTest() {
+  const failCheckbox = document.getElementById('testTriggerFail');
+  const fail = failCheckbox ? failCheckbox.checked : false;
+  // Hide intro + result banners, show spinner
+  document.getElementById('testIntro').classList.add('hidden');
+  document.getElementById('testRunBtn').classList.add('hidden');
+  document.getElementById('testPass').classList.add('hidden');
+  document.getElementById('testFail').classList.add('hidden');
+  document.getElementById('testFailActions').classList.add('hidden');
+  document.getElementById('testRunning').classList.remove('hidden');
+  setTimeout(() => {
+    document.getElementById('testRunning').classList.add('hidden');
+    if (fail) {
+      // Persist the warehouse as Pending so the user can retry later from the list
+      persistAsPending();
+      document.getElementById('testFail').classList.remove('hidden');
+      document.getElementById('testFailActions').classList.remove('hidden');
+      // Capture error metadata for "Check error"
+      state.lastTestError = {
+        code: 'ERR_TIMEOUT_4821',
+        endpoint: '/sync/test',
+        message: 'Warehouse responded but inventory schema mismatch on SKU field.',
+        time: new Date().toLocaleString('en-GB', { hour12: false }),
+      };
+    } else {
+      document.getElementById('testPass').classList.remove('hidden');
+      // Hide the left "Close" and turn the right primary button into "Done"
+      const closeBtn = document.getElementById('testCloseBtn');
+      closeBtn.classList.add('hidden');
+      const runBtn = document.getElementById('testRunBtn');
+      runBtn.classList.remove('hidden');
+      runBtn.textContent = 'Done';
+      runBtn.className = 'btn-primary';
+      runBtn.onclick = closeModals;
+      runBtn.disabled = false;
+      // Promote to active + seed demo errors so the Errors tab has signal
+      if (state.newWarehouse) {
+        state.newWarehouse.status = 'active';
+        state.newWarehouse.lastSync = new Date().toLocaleString('en-GB', { hour12: false }).replace(',', ' |');
+        state.warehouses.push(state.newWarehouse);
+        seedErrorsForWarehouse(state.newWarehouse);
+        state.newWarehouse = null;
+      } else if (state.configuringId) {
+        const wh = state.warehouses.find(w => w.id === state.configuringId);
+        if (wh) { wh.status = 'active'; wh.errors = 0; }
+        state.configuringId = null;
+      }
+      renderWarehouses();
+      updateErrorsCount();
+      toast('✓', 'Warehouse is now Active — email + in-app notification sent.');
+    }
+  }, 1400);
+}
+
+function persistAsPending() {
+  if (state.newWarehouse) {
+    state.newWarehouse.status = 'pending';
+    // Avoid duplicate push if user retries multiple times within the same flow
+    if (!state.warehouses.find(w => w.id === state.newWarehouse.id)) {
+      state.warehouses.push(state.newWarehouse);
+    }
+    renderWarehouses();
+  } else if (state.configuringId) {
+    const wh = state.warehouses.find(w => w.id === state.configuringId);
+    if (wh) { wh.status = 'pending'; renderWarehouses(); }
+  }
+}
+
+function openErrorDetails() {
+  const e = state.lastTestError || {};
+  document.getElementById('errCode').textContent = e.code || '—';
+  document.getElementById('errTime').textContent = e.time || new Date().toLocaleString('en-GB', { hour12: false });
+  document.getElementById('errEndpoint').textContent = e.endpoint || '/sync/test';
+  document.getElementById('errMessage').textContent = e.message || 'Retry or check error details.';
+  closeModalById('modal-test');
+  openModal('modal-error-details');
+}
+
+function retryConnection(id) {
+  // From the warehouse list — re-run Test Connection for a Pending warehouse
+  state.configuringId = id;
+  state.newWarehouse = null;
+  resetTestModal();
+  openModal('modal-test');
+}
+
+/* ============================================================
+   EXISTING WAREHOUSE — CONFIGURE / PAUSE / DELETE
+   ============================================================ */
+function configureExisting(id) {
+  state.configuringId = id;
+  state.newWarehouse = null;
+  state.workflowEntered = false;
+  // Skip steps 1–3 and jump to Workflow Settings (step 4)
+  openWorkflowSettings();
+}
+
+function confirmPause(id) {
+  const wh = state.warehouses.find(w => w.id === id);
+  document.getElementById('confirmTitle').textContent = 'Pause warehouse?';
+  document.getElementById('confirmSub').textContent = wh.name;
+  document.getElementById('confirmBody').textContent =
+    `Pausing will stop all sync activity (orders, inventory, shipments) until resumed. Active orders in flight will not be affected.`;
+  document.getElementById('confirmBtn').textContent = 'Pause';
+  document.getElementById('confirmBtn').className = 'btn-primary';
+  document.getElementById('confirmBtn').onclick = () => {
+    wh.status = 'paused';
+    renderWarehouses();
+    closeModals();
+    toast('⏸', `${wh.name} paused.`);
+  };
+  openModal('modal-confirm');
+}
+
+function resumeWarehouse(id) {
+  const wh = state.warehouses.find(w => w.id === id);
+  wh.status = 'active';
+  renderWarehouses();
+  toast('▶', `${wh.name} resumed.`);
+}
+
+function confirmDelete(id) {
+  const wh = state.warehouses.find(w => w.id === id);
+  document.getElementById('confirmTitle').textContent = 'Delete warehouse?';
+  document.getElementById('confirmSub').textContent = wh.name;
+  document.getElementById('confirmBody').textContent =
+    `This permanently disconnects ${wh.name} from Bundle and removes its configuration. Historical data is retained for 90 days.`;
+  document.getElementById('confirmBtn').textContent = 'Delete';
+  document.getElementById('confirmBtn').className = 'btn-danger';
+  document.getElementById('confirmBtn').onclick = () => {
+    state.warehouses = state.warehouses.filter(w => w.id !== id);
+    renderWarehouses();
+    closeModals();
+    toast('🗑', `${wh.name} deleted.`);
+  };
+  openModal('modal-confirm');
+}
+
+function syncNow(id) {
+  const wh = state.warehouses.find(w => w.id === id);
+  const prev = wh.status;
+  wh.status = 'syncing';
+  renderWarehouses();
+  toast('↻', `${wh.name} — sync triggered.`);
+  setTimeout(() => {
+    wh.status = prev === 'syncing' ? 'active' : prev;
+    wh.lastSync = new Date().toLocaleString('en-GB', { hour12: false }).replace(',', ' |');
+    renderWarehouses();
+  }, 1600);
+}
+
+/* ============================================================
+   CREATE ASN
+   ============================================================ */
+function openAsn(id) {
+  const wh = state.warehouses.find(w => w.id === id);
+  state.asnWarehouseId = id;
+  state.asnStep = 1;
+  document.getElementById('asnWhName').textContent = wh.name;
+  // Reset CSV state
+  state.csvRows = null; state.csvHasErrors = false;
+  document.getElementById('asnCsvErrors').classList.add('hidden');
+  document.getElementById('asnCsvPreview').classList.add('hidden');
+  document.getElementById('asnFile').value = '';
+  // Reset manual entry
+  document.querySelector('#asnManualTable tbody').innerHTML = '';
+  addAsnRow(); addAsnRow();
+  // Populate country dropdowns
+  fillCountrySelects();
+  // Mode = manual by default
+  setAsnMode('manual');
+  // Render step 1
+  renderAsnStep();
+  openModal('modal-asn');
+}
+
+function setAsnMode(mode) {
+  document.querySelectorAll('.asn-mode').forEach(b => {
+    const on = b.dataset.mode === mode;
+    b.classList.toggle('active', on);
+    if (on) { b.style.background = '#111'; b.style.color = '#fff'; b.style.borderColor = '#111'; }
+    else { b.style.background = ''; b.style.color = ''; b.style.borderColor = ''; }
+  });
+  document.getElementById('asnCsvBox').classList.toggle('hidden', mode !== 'csv');
+  document.getElementById('asnManualBox').classList.toggle('hidden', mode !== 'manual');
+  state.asnMode = mode;
+  updateAsnNextBtn();
+}
+
+function renderAsnStep() {
+  const step = state.asnStep || 1;
+  document.getElementById('asnStepNum').textContent = step;
+  document.getElementById('asnStepName').textContent = step === 1 ? 'Packing slip' : 'Shipping instructions';
+  document.getElementById('asnStep1Body').classList.toggle('hidden', step !== 1);
+  document.getElementById('asnStep2Body').classList.toggle('hidden', step !== 2);
+  // Stepper visual
+  document.getElementById('asnStep1').classList.toggle('active', step === 1);
+  document.getElementById('asnStep1').classList.toggle('done', step > 1);
+  if (step > 1) {
+    document.getElementById('asnStep1').querySelector('.step-num').textContent = '✓';
+  } else {
+    document.getElementById('asnStep1').querySelector('.step-num').textContent = '1';
+  }
+  document.getElementById('asnStep2').classList.toggle('active', step === 2);
+  // Footer buttons
+  const backBtn = document.getElementById('asnBackBtn');
+  const nextBtn = document.getElementById('asnNextBtn');
+  if (step === 1) {
+    backBtn.textContent = 'Cancel';
+    backBtn.onclick = () => closeModals();
+    nextBtn.textContent = 'Next: Shipping instructions →';
+    nextBtn.onclick = asnGoToStep2;
+  } else {
+    backBtn.textContent = '← Back';
+    backBtn.onclick = asnGoToStep1;
+    nextBtn.textContent = 'Send ASN';
+    nextBtn.onclick = sendAsn;
+  }
+  updateAsnNextBtn();
+}
+
+function asnBack() {
+  if ((state.asnStep || 1) === 1) closeModals();
+  else asnGoToStep1();
+}
+
+function asnGoToStep1() {
+  state.asnStep = 1;
+  renderAsnStep();
+}
+
+function asnGoToStep2() {
+  if (!hasValidPackingSlip()) {
+    toast('⚠', 'Add at least one row with SKU and Quantity.');
+    return;
+  }
+  state.asnStep = 2;
+  renderAsnStep();
+}
+
+function asnNextOrSend() {
+  if ((state.asnStep || 1) === 1) asnGoToStep2();
+  else sendAsn();
+}
+
+function hasValidPackingSlip() {
+  if (state.asnMode === 'csv') {
+    return !!state.csvRows && state.csvRows.length > 0 && !state.csvHasErrors;
+  }
+  // Manual: at least one row with SKU and positive Quantity
+  const rows = document.querySelectorAll('#asnManualTable tbody tr');
+  for (const tr of rows) {
+    const cells = tr.querySelectorAll('input');
+    const sku = cells[0] && cells[0].value.trim();
+    const qty = cells[1] && cells[1].value;
+    if (sku && qty && !isNaN(+qty) && +qty > 0) return true;
+  }
+  return false;
+}
+
+function hasValidShippingInstructions() {
+  const asnId = document.getElementById('siAsnId').value.trim();
+  return !!asnId;
+}
+
+function updateAsnNextBtn() {
+  const btn = document.getElementById('asnNextBtn');
+  if (!btn) return;
+  if ((state.asnStep || 1) === 1) {
+    btn.disabled = !hasValidPackingSlip();
+  } else {
+    btn.disabled = !hasValidShippingInstructions();
+  }
+}
+
+function updateAsnSendBtn() { updateAsnNextBtn(); }
+
+function downloadAsnTemplate() {
+  const csv = 'sku,quantity,batch_id,reference,description,unit_price\nSKU-1001,24,BATCH-A,REF-998,Widget Large,12.50\nSKU-1002,12,BATCH-B,REF-998,Widget Small,8.00\n';
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'asn-template.csv';
+  a.click();
+}
+
+function handleCsv(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => parseCsv(reader.result);
+  reader.readAsText(file);
+}
+
+function parseCsv(text) {
+  const lines = text.trim().split(/\r?\n/);
+  const headers = lines.shift().split(',').map(h => h.trim());
+  const rows = lines.map(l => {
+    const cells = l.split(',').map(c => c.trim());
+    const obj = {}; headers.forEach((h,i) => obj[h] = cells[i] || '');
+    return obj;
+  });
+  // Validate: sku required, quantity must be a positive number
+  const errors = [];
+  rows.forEach((r, i) => {
+    if (!r.sku) errors.push(`Row ${i+2}: missing SKU`);
+    const q = r.quantity ?? r.qty;
+    if (!q || isNaN(+q) || +q <= 0) errors.push(`Row ${i+2}: quantity must be a positive number`);
+  });
+  state.csvRows = rows;
+  state.csvHasErrors = errors.length > 0;
+  document.getElementById('asnCsvErrors').classList.toggle('hidden', errors.length === 0);
+  if (errors.length) {
+    document.getElementById('asnCsvErrorsBody').innerHTML =
+      errors.slice(0,5).map(e => '• ' + e).join('<br>') +
+      (errors.length > 5 ? `<br>… and ${errors.length - 5} more` : '');
+  }
+  // Preview
+  const previewTbl = document.getElementById('asnPreviewTable');
+  previewTbl.innerHTML =
+    '<thead><tr>' + headers.map(h => `<th>${h}</th>`).join('') + '<th>Status</th></tr></thead>' +
+    '<tbody>' + rows.slice(0, 8).map((r,i) => {
+      const q = r.quantity ?? r.qty;
+      const ok = r.sku && q && !isNaN(+q) && +q > 0;
+      return `<tr>${headers.map(h => `<td>${r[h] || '—'}</td>`).join('')}<td>${ok ? '<span class="pill active">OK</span>' : '<span class="pill error">Error</span>'}</td></tr>`;
+    }).join('') + '</tbody>';
+  document.getElementById('asnRowCount').textContent = rows.length;
+  document.getElementById('asnCsvPreview').classList.remove('hidden');
+  updateAsnNextBtn();
+}
+
+function addAsnRow() {
+  const tbody = document.querySelector('#asnManualTable tbody');
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><input placeholder="SKU-1001" oninput="updateAsnNextBtn()" /></td>
+    <td><input type="number" placeholder="24" oninput="updateAsnNextBtn()" /></td>
+    <td><input placeholder="BATCH-A" /></td>
+    <td><input placeholder="REF-998" /></td>
+    <td><input placeholder="Widget Large" /></td>
+    <td><input type="number" step="0.01" placeholder="12.50" /></td>
+    <td><button class="btn-ghost" onclick="this.closest('tr').remove(); updateAsnNextBtn();">✕</button></td>
+  `;
+  tbody.appendChild(tr);
+  updateAsnNextBtn();
+}
+
+const ASN_COUNTRY_LIST = [
+  'Please select a country',
+  'United States','Canada','Mexico','United Kingdom','Germany','France','Netherlands','Spain','Italy','Sweden','Norway','Denmark','Ireland','Belgium','Austria','Switzerland','Portugal','Finland','Poland','Australia','Japan','Singapore','Hong Kong','South Korea','New Zealand','Brazil','India','UAE','Thailand','Malaysia','Indonesia','Vietnam','Philippines'
+];
+function fillCountrySelects() {
+  ['oaCountry', 'raCountry'].forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    sel.innerHTML = ASN_COUNTRY_LIST.map((c, i) =>
+      `<option ${i === 0 ? 'disabled selected value=""' : ''}>${c}</option>`
+    ).join('');
+  });
+}
+
+function copyOriginToReceiver() {
+  const pairs = [
+    ['oaFirst','raFirst'], ['oaLast','raLast'],
+    ['oaEmail','raEmail'], ['oaPhone','raPhone'],
+    ['oaCompany','raCompany'],
+    ['oaAddr1','raAddr1'], ['oaAddr2','raAddr2'],
+    ['oaZip','raZip'], ['oaCity','raCity'], ['oaState','raState'],
+    ['oaCountry','raCountry'],
+  ];
+  pairs.forEach(([from, to]) => {
+    const f = document.getElementById(from);
+    const t = document.getElementById(to);
+    if (f && t) t.value = f.value;
+  });
+  toast('⧉', 'Copied origin to receiver address.');
+}
+
+function sendAsn() {
+  if (!hasValidShippingInstructions()) {
+    toast('⚠', 'ASN ID is required.');
+    document.getElementById('siAsnId').focus();
+    return;
+  }
+  const ref = document.getElementById('siAsnId').value.trim() ||
+    ('ASN-' + Math.floor(Math.random()*900 + 100));
+  document.getElementById('asnRef').textContent = ref;
+  closeModalById('modal-asn');
+  openModal('modal-asn-sent');
+}
+
+function openSOP() {
+  closeModalById('modal-asn-sent');
+  openModal('modal-sop');
+}
+
+
+/* ============================================================
+   STATISTICS CHART (inline SVG)
+   ============================================================ */
+function renderChart() {
+  const svg = document.getElementById('syncChart');
+  const W = 700, H = 220, P = 36;
+  // 7 days ending today
+  const today = new Date();
+  const labels = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(today);
+    d.setDate(today.getDate() - i);
+    labels.push(d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+  }
+  const orders =     [1240, 1380, 1620, 1110, 1880, 940, 760];
+  const inventory =  [ 480,  520,  610,  470,  720, 360, 280];
+  const shipments =  [ 980, 1010, 1190,  890, 1420, 740, 580];
+  const max = Math.max(...orders, ...inventory, ...shipments) * 1.15;
+  const xStep = (W - P*2) / (labels.length - 1);
+  function line(arr, color) {
+    const pts = arr.map((v,i) => `${P + i*xStep},${H - P - (v/max)*(H - P*2)}`).join(' ');
+    return `<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>` +
+           arr.map((v,i) => `<circle cx="${P + i*xStep}" cy="${H - P - (v/max)*(H - P*2)}" r="3.5" fill="${color}"/>`).join('');
+  }
+  let grid = '';
+  for (let i = 0; i <= 4; i++) {
+    const y = H - P - (i/4)*(H - P*2);
+    grid += `<line x1="${P}" y1="${y}" x2="${W-P}" y2="${y}" stroke="#E5E7EB" stroke-dasharray="3,3"/>`;
+    grid += `<text x="${P-6}" y="${y+4}" text-anchor="end" font-size="10" fill="#9CA3AF">${Math.round((i/4)*max)}</text>`;
+  }
+  const xLabels = labels.map((d,i) => `<text x="${P + i*xStep}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#6B7280">${d}</text>`).join('');
+  svg.innerHTML = grid + xLabels + line(orders, '#E89A3C') + line(shipments, '#10B981') + line(inventory, '#3B82F6');
+}
+
+function exportStatsCSV() {
+  const csv = 'day,orders,inventory_updates,shipments\nMon,1240,480,980\nTue,1380,520,1010\nWed,1620,610,1190\nThu,1110,470,890\nFri,1880,720,1420\nSat,940,360,740\nSun,760,280,580\n';
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'sync-stats.csv';
+  a.click();
+  toast('⬇', 'CSV exported.');
+}
+
+/* ============================================================
+   NOTIFICATIONS
+   ============================================================ */
+function updateBellBadge() {
+  const unread = (state.notifications || []).filter(n => !n.read).length;
+  const badge = document.getElementById('bellBadge');
+  if (!badge) return;
+  badge.textContent = unread;
+  badge.classList.toggle('hidden', unread === 0);
+}
+
+function toggleNotifPanel() {
+  const panel = document.getElementById('notifPanel');
+  const isOpen = panel.classList.contains('open');
+  if (isOpen) {
+    panel.classList.remove('open');
+  } else {
+    renderNotifPanel();
+    panel.classList.add('open');
+  }
+}
+
+function renderNotifPanel() {
+  const list = document.getElementById('notifList');
+  const notifs = state.notifications || [];
+  if (!notifs.length) {
+    list.innerHTML = '<div class="notif-empty">🎉 You\'re all caught up!</div>';
+    return;
+  }
+  list.innerHTML = notifs.map(n => {
+    if (n.type === 'connection_success') {
+      return `
+        <div class="notif-item ${n.read ? '' : 'unread'}" data-id="${n.id}">
+          ${!n.read ? '<div class="notif-dot"></div>' : '<div style="width:8px;flex-shrink:0;"></div>'}
+          <div class="notif-icon success">✅</div>
+          <div class="notif-body">
+            <div class="notif-body-title">✓ ${n.warehouseName} connected</div>
+            <div class="notif-body-desc">Connection to <strong>${n.warehouseName}</strong> was successful. You can now configure the workflow.</div>
+            <div class="notif-time">${n.time}</div>
+            <button class="notif-action" onclick="handleConnectionSuccessNotif('${n.id}')">Configure now →</button>
+          </div>
+        </div>
+      `;
+    }
+    return '';
+  }).join('');
+}
+
+function markAllRead() {
+  (state.notifications || []).forEach(n => n.read = true);
+  renderNotifPanel();
+  updateBellBadge();
+}
+
+function handleConnectionSuccessNotif(notifId) {
+  const notif = (state.notifications || []).find(n => n.id === notifId);
+  if (!notif) return;
+  // Mark read
+  notif.read = true;
+  updateBellBadge();
+  // Find the warehouse and update it from waiting_connection → pending
+  const wh = state.warehouses.find(w => w.id === notif.warehouseId);
+  if (wh) {
+    wh.status = 'pending';
+    renderWarehouses();
+  }
+  // Close notification panel
+  document.getElementById('notifPanel').classList.remove('open');
+  // Open configure flow (step 3 prompt)
+  if (wh) {
+    state.configuringId = null;
+    state.newWarehouse = null;
+    document.getElementById('pendingWmsName').textContent = wh.name;
+    // For the configure flow we need to set the warehouse as the target
+    state.configuringId = wh.id;
+    state.workflowEntered = false;
+    openModal('modal-prompt-config');
+  }
+}
+
+// Close notification panel when clicking outside
+document.addEventListener('click', function(e) {
+  const panel = document.getElementById('notifPanel');
+  const bellWrap = e.target.closest('.bell-wrap');
+  const inPanel = e.target.closest('#notifPanel');
+  if (!bellWrap && !inPanel && panel && panel.classList.contains('open')) {
+    panel.classList.remove('open');
+  }
+});
+
+/* ============================================================
+   MODAL HELPERS
+   ============================================================ */
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModalById(id) { document.getElementById(id).classList.remove('open'); }
+function closeModals() { document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open')); }
+function back(from, to) { closeModalById(from); openModal(to); }
+
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  // Close only the topmost open modal — keep any underlying modal open
+  const open = [...document.querySelectorAll('.modal-backdrop.open')];
+  if (!open.length) return;
+  open[open.length - 1].classList.remove('open');
+});
+document.querySelectorAll('.modal-backdrop').forEach(m => {
+  m.addEventListener('click', e => {
+    // Click on the backdrop itself (not inside the modal) closes only this modal
+    if (e.target === m) m.classList.remove('open');
+  });
+});
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+let toastT;
+function toast(icon, msg) {
+  document.getElementById('toastIcon').textContent = icon;
+  document.getElementById('toastMsg').textContent = msg;
+  const el = document.getElementById('toast');
+  el.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+// Seed two sample errors against the default Active warehouse
+(function seedInitialErrors() {
+  const wh = state.warehouses.find(w => w.status === 'active');
+  if (!wh) return;
+  const now = new Date();
+  const t = (offsetMin) =>
+    new Date(now.getTime() - offsetMin * 60000).toLocaleString('en-GB', { hour12: false });
+  state.errorRows.push(
+    { id: 'e-seed-1', description: 'Inventory sync — schema mismatch on SKU field', warehouse: wh.name, time: t(14) },
+    { id: 'e-seed-2', description: 'Order sync — address validation timed out',     warehouse: wh.name, time: t(43) },
+  );
+})();
+
+renderWarehouses();
+updateErrorsCount();
+updateBellBadge();
+</script>
+</body>
+</html>
